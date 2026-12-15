@@ -1,0 +1,3 @@
+{
+  "_beschreibung": "Beispieldatensatz für den Notenziel-Rechner: ein kompletter Studienverlauf (180 CP) im Modulformat aus VERTRAG.md, wird per fetch geladen. Struktur nach dem OC-Studienverlauf, Noten KI-generiert und pseudonymisiert, keine echten Daten. Dieselben Daten stehen als OC-Text in beispiel-oc.txt. Zuständig: Backend"
+}
