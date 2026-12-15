@@ -1,0 +1,3 @@
+{
+  "_beschreibung": "Rechenregel nach § 35 RPO: Anteile Module/Kolloquium, Nachkommastellen und Verfahren (abschneiden), Notengrenzen, Notenstufen und die Aufteilung von 'Thesis / Kolloquium'. Client und Server lesen diese Datei, der Server aber immer aus seiner eigenen Kopie und nie aus dem Request. Regel ändern heißt hier eine Zahl ändern, nicht Code umbauen. Zuständig: Backend"
+}
