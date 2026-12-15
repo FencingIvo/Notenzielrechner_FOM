@@ -4,3 +4,281 @@
  * die Ergebnisansicht und das Diagramm. Kein CSS-Framework.
  * Zuständig: gemeinsam
  */
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #F4F6FA;           /* Seitenhintergrund */
+  --card: #FFFFFF;
+  --text: #14213D;         /* Nachtblau, Fließtext */
+  --muted: #5B6577;        /* Nebentexte */
+  --line: #E3E8F0;         /* Trennlinien */
+  --input-border: #CFD6E2;
+  --primary: #2F6FED;      /* Buttons, Ergebnis */
+  --primary-text: #2459C9; /* blaue Schrift auf hell */
+  --primary-tint: #E8EFFD;
+  --ziel-bg: #E8EEF6;      /* Hintergrund Zielschnitt-Box */
+  --ok: #2E9E6B;
+  --ok-text: #1F7A50;
+  --fix: #F2A93B;
+  --fix-text: #A15C00;
+  --fix-tint: #FFF4E0;
+  --ziel: #7A5AF8;
+  --best: #2C6E91;
+  --fehler: #C0262D;
+  --fehler-tint: #FDECEC;
+  --radius-card: 14px;
+  --radius-control: 10px;
+}
+
+/* ---------- Basis ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Mittige Spalte: 980px Inhalt plus 22px Abstand auf jeder Seite */
+.inhalt {
+  width: 100%;
+  max-width: 1024px;
+  margin-inline: auto;
+  padding-inline: 22px;
+}
+
+.schritt {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.schritt-1 { color: var(--primary-text); }
+.schritt-2 { color: var(--primary-text); }
+.schritt-3 { color: var(--ok-text); }
+.schritt-oder { color: var(--primary-text); }
+
+.erklaerung {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-primaer {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.button-sekundaer {
+  background: var(--card);
+  border-color: var(--input-border);
+  color: var(--text);
+}
+
+.button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(47 111 237 / 0.6); /* --primary mit Transparenz */
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+.seitenkopf {
+  padding-block: 56px 40px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.unterzeile {
+  max-width: 32em;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+/* ---------- Schritt 1 ---------- */
+.karten {
+  display: flex;
+  gap: 20px;
+  padding-bottom: 56px;
+}
+
+.karte {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.karte-breit {
+  flex-grow: 2;
+}
+
+/* Schiebt die Buttons beider Karten auf dieselbe Höhe */
+.karte .button {
+  margin-top: auto;
+}
+
+.feld-label {
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-block: 8px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: #FAFBFD;
+  color: var(--text);
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ---------- Schritt 2 ---------- */
+.band {
+  padding-block: 56px;
+  background: var(--card);
+}
+
+.titel-gross {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.zielbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+  padding: 28px;
+  border-radius: 14px;
+  background: var(--ziel-bg);
+}
+
+.ziel-label {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.hinweis {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.zielbox-eingabe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#zielschnitt {
+  width: 100px;
+  height: 54px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 26px;
+  text-align: center;
+}
+
+.zielbox-eingabe .button {
+  min-height: 54px;
+}
+
+/* ---------- Schritt 3 ---------- */
+.ergebnis {
+  padding-block: 56px;
+}
+
+/* ---------- Footer ---------- */
+.seitenfuss {
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- Schmale Bildschirme ---------- */
+@media (max-width: 699px) {
+  .karten,
+  .zielbox {
+    flex-direction: column;
+  }
+
+  .karte {
+    flex: none;
+  }
+
+  .karte .button {
+    margin-top: 16px;
+  }
+
+  .karte textarea + .button {
+    margin-top: 0;
+  }
+
+  .zielbox {
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Reduzierte Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
