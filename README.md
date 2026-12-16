@@ -10,3 +10,10 @@ und woher die Daten kommen.
   Kommentar, weil der Parser jede zusätzliche Zeile als „nicht erkannt“ melden würde.
 
 Zuständig: gemeinsam
+
+
+
+
+
+UUIDs für Module
+https://www.uuidgenerator.net/

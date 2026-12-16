@@ -1,3 +1,357 @@
 {
-  "_beschreibung": "Beispieldatensatz für den Notenziel-Rechner: ein kompletter Studienverlauf (180 CP) im Modulformat aus VERTRAG.md, wird per fetch geladen. Struktur nach dem OC-Studienverlauf, anonymisiert: Noten fiktiv, Module aus dem Studiengang Wirtschaftsinformatik - Business Information Systems. Dieselben Daten stehen als OC-Text in beispiel-oc.txt. Zuständig: Backend"
+  "studiengang": "Wirtschaftsinformatik – Business Information Systems",
+  "module": [
+    {
+      "id": "bdd640fb-0667-4ad1-9c80-317fa3b1799d",
+      "name": "Management Basics",
+      "cp": 10,
+      "semester": 1,
+      "status": "benotet",
+      "note": 2.3,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "23b8c1e9-3924-46de-beb1-3b9046685257",
+      "name": "Wirtschaftsinformatik Basics",
+      "cp": 5,
+      "semester": 1,
+      "status": "benotet",
+      "note": 1.3,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "bd9c66b3-ad3c-4d6d-9a3d-1fa7bc8960a9",
+      "name": "Mathematische Grundlagen der Informatik",
+      "cp": 5,
+      "semester": 1,
+      "status": "benotet",
+      "note": 2.7,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "972a8469-1641-4f82-8b9d-2434e465e150",
+      "name": "Konzepte des prozeduralen Programmierens",
+      "cp": 7,
+      "semester": 1,
+      "status": "benotet",
+      "note": 1.7,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "17fc695a-07a0-4a6e-8822-e8f36c031199",
+      "name": "Datenbankmanagement",
+      "cp": 7,
+      "semester": 2,
+      "status": "benotet",
+      "note": 1.3,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "9a1de644-815e-46d1-bb8f-aa1837f8a88b",
+      "name": "E-Business",
+      "cp": 5,
+      "semester": 2,
+      "status": "benotet",
+      "note": 2,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "b74d0fb1-32e7-4629-8fad-c1a606cb0fb3",
+      "name": "Quantitative Methoden der Informatik",
+      "cp": 5,
+      "semester": 2,
+      "status": "benotet",
+      "note": 3.3,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "6b65a6a4-8b81-48f6-b38a-088ca65ed389",
+      "name": "Konzepte des objektorientierten Programmierens",
+      "cp": 6,
+      "semester": 2,
+      "status": "benotet",
+      "note": 1,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "47378190-96da-4dac-b2ff-5d2a386ecbe0",
+      "name": "Fallstudie/Wissenschaftliches Arbeiten",
+      "cp": 5,
+      "semester": 2,
+      "status": "benotet",
+      "note": 1.7,
+      "fixiert": false,
+      "kolloquium": false,
+      "teilleistungen": [
+        {
+          "art": "Große Seminararbeit",
+          "gewicht": 0.7,
+          "note": 1.7,
+          "fixiert": false
+        },
+        {
+          "art": "Präsentation",
+          "gewicht": 0.3,
+          "note": 1.7,
+          "fixiert": false
+        }
+      ]
+    },
+    {
+      "id": "c241330b-01a9-471f-9e8a-774bcf36d58b",
+      "name": "Betriebswirtschaft & Unternehmensorganisation",
+      "cp": 7,
+      "semester": 3,
+      "status": "benotet",
+      "note": 2.3,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "6c307511-b2b9-437a-a8df-6ec4ce4a2bbd",
+      "name": "IT- & Medienrecht",
+      "cp": 5,
+      "semester": 3,
+      "status": "benotet",
+      "note": 2,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "371ecd7b-27cd-4130-8722-9389571aa876",
+      "name": "IT-Infrastruktur",
+      "cp": 8,
+      "semester": 3,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false,
+      "teilleistungen": [
+        {
+          "art": "Klausur",
+          "gewicht": 0.5,
+          "note": null,
+          "fixiert": false
+        },
+        {
+          "art": "Große Seminararbeit",
+          "gewicht": 0.5,
+          "note": null,
+          "fixiert": false
+        }
+      ]
+    },
+    {
+      "id": "1a2a73ed-562b-4f79-8374-59eef50bea63",
+      "name": "Konzepte des skriptsprachenorientierten Programmierens",
+      "cp": 7,
+      "semester": 3,
+      "status": "benotet",
+      "note": 1.3,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "5be6128e-18c2-4797-a142-ea7d17be3111",
+      "name": "Projektmanagement",
+      "cp": 5,
+      "semester": 4,
+      "status": "benotet",
+      "note": 2,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "43b7a3a6-9a8d-4a03-980d-7b71d8f56413",
+      "name": "Geschäftsprozessmodellierung",
+      "cp": 5,
+      "semester": 4,
+      "status": "benotet",
+      "note": 1.7,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "759cde66-bacf-43d0-8b1f-9163ce9ff57f",
+      "name": "Verteilte Systeme",
+      "cp": 5,
+      "semester": 4,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "ec1b8ca1-f91e-4d4c-9ff4-9b7889463e85",
+      "name": "Algorithmen & Datenstrukturen",
+      "cp": 8,
+      "semester": 4,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "4b0dbb41-8d52-48f1-942c-3fe860e7a113",
+      "name": "IT-Management",
+      "cp": 5,
+      "semester": 4,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "e2acf72f-9e57-4f7a-a0ee-89aed453dd32",
+      "name": "Betriebssysteme",
+      "cp": 6,
+      "semester": 5,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "3139d32c-93cd-49bf-9c94-1cf0dc98d2c1",
+      "name": "Software Engineering",
+      "cp": 7,
+      "semester": 5,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "a9488d99-0bbb-4599-91ce-5dd2b45ed1f0",
+      "name": "IT-Trends & Innovation",
+      "cp": 5,
+      "semester": 5,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "fc377a4c-4a15-444d-85e7-ce8a3a578a8e",
+      "name": "Web Technologie",
+      "cp": 5,
+      "semester": 5,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "ddd1dfb2-3b98-4ef8-9af6-1a26146d3f31",
+      "name": "Big Data & Data Science",
+      "cp": 5,
+      "semester": 5,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "7412b293-4729-4739-a14f-f3d719db3ad0",
+      "name": "ERP-Systeme",
+      "cp": 7,
+      "semester": 6,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "29a3b2e9-5d65-4441-9588-42dea2bc372f",
+      "name": "Anwendungsprojekt",
+      "cp": 5,
+      "semester": 6,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false,
+      "teilleistungen": [
+        {
+          "art": "Projektarbeit",
+          "gewicht": 0.7,
+          "note": null,
+          "fixiert": false
+        },
+        {
+          "art": "Präsentation",
+          "gewicht": 0.3,
+          "note": null,
+          "fixiert": false
+        }
+      ]
+    },
+    {
+      "id": "ab9099a4-35a2-40ae-9af3-05535ec42e08",
+      "name": "Informationssicherheit & Datenschutz",
+      "cp": 5,
+      "semester": 6,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "aefcfad8-efc8-4849-b3aa-7efe4458a885",
+      "name": "Strategisches Management",
+      "cp": 7,
+      "semester": 6,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "a28defe3-9bf0-4273-9247-6f57a5e5a5ab",
+      "name": "Vorbereitungsseminar zur Bachelor-Thesis",
+      "cp": 3,
+      "semester": 6,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "3eabedcb-baa8-4dd4-88bd-64072bcfbe01",
+      "name": "Business English for Professionals",
+      "cp": 3,
+      "semester": 7,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "451b4cf3-6123-4df7-b656-af7229d4beef",
+      "name": "Bachelor-Thesis",
+      "cp": 9,
+      "semester": 7,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": false
+    },
+    {
+      "id": "b02b61c4-a3d7-4628-ace6-6fa2fd5166e6",
+      "name": "Kolloquium",
+      "cp": 3,
+      "semester": 7,
+      "status": "offen",
+      "note": null,
+      "fixiert": false,
+      "kolloquium": true
+    }
+  ]
 }
