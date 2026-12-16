@@ -1,0 +1,129 @@
+Wirtschaftsinformatik - Business Information Systems
+84 / 180 ECTS
+
+Legende
+1. Fachsemester 27/27 ECTS
+10 ECTS
+Management Basics
+2,3
+Klausur
+5 ECTS
+Wirtschaftsinformatik Basics
+1,3
+Klausur
+5 ECTS
+Mathematische Grundlagen der Informatik
+2,7
+Klausur
+7 ECTS
+Konzepte des prozeduralen Programmierens
+1,7
+Klausur
+Kompetenz-Check Erwartung
+bestanden
+Fragebogen
+2. Fachsemester 28/28 ECTS
+7 ECTS
+Datenbankmanagement
+1,3
+Klausur
+5 ECTS
+E-Business
+2,0
+Klausur
+5 ECTS
+Quantitative Methoden der Informatik
+3,3
+Klausur
+6 ECTS
+Konzepte des objektorientierten Programmierens
+1,0
+Klausur
+5 ECTS
+Fallstudie/Wissenschaftliches Arbeiten
+1,7
+Große Seminararbeit
+Präsentation
+3. Fachsemester 19/27 ECTS
+7 ECTS
+Betriebswirtschaft & Unternehmensorganisation
+2,3
+Klausur
+5 ECTS
+IT- & Medienrecht
+2,0
+Klausur
+8 ECTS
+IT-Infrastruktur
+Klausur
+Große Seminararbeit
+7 ECTS
+Konzepte des skriptsprachenorientierten Programmierens
+1,3
+Klausur
+Kompetenz-Check Zwischenbilanz
+bestanden
+Fragebogen
+4. Fachsemester 10/28 ECTS
+5 ECTS
+Projektmanagement
+2,0
+Klausur
+5 ECTS
+Geschäftsprozessmodellierung
+1,7
+Klausur
+5 ECTS
+Verteilte Systeme
+Klausur
+8 ECTS
+Algorithmen & Datenstrukturen
+Klausur
+5 ECTS
+IT-Management
+Klausur
+5. Fachsemester 0/28 ECTS
+6 ECTS
+Betriebssysteme
+Klausur
+7 ECTS
+Software Engineering
+Klausur
+5 ECTS
+IT-Trends & Innovation
+Präsentation
+5 ECTS
+Web Technologie
+Große Seminararbeit
+5 ECTS
+Big Data & Data Science
+Klausur
+6. Fachsemester 0/27 ECTS
+7 ECTS
+ERP-Systeme
+Projektarbeit
+5 ECTS
+Anwendungsprojekt
+Projektarbeit
+Präsentation
+5 ECTS
+Informationssicherheit & Datenschutz
+Klausur
+7 ECTS
+Strategisches Management
+Klausur
+3 ECTS
+Vorbereitungsseminar zur Bachelor-Thesis
+Exposé
+Kompetenz-Check Bilanz
+Fragebogen
+7. Fachsemester 0/15 ECTS
+3 ECTS
+Business English for Professionals
+Klausur
+12 ECTS
+Thesis / Kolloquium
+Abschlussarbeit
+Gespräch zum Theorie-Praxis-Transfer
+mündliche Prüfung
+8. Fachsemester
