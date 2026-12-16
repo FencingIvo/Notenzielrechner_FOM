@@ -28,7 +28,7 @@
       <section class="karte karte-breit" aria-labelledby="h-einfuegen">
         <p class="schritt schritt-1">Schritt 1</p>
         <h2 id="h-einfuegen">Studienverlauf einfügen</h2>
-        <p class="erklaerung">Im Online-Campus „Studienverlauf &amp; Prüfungen“ öffnen, alles markieren, kopieren und hier einfügen.</p>
+        <p class="erklaerung">Im Online-Campus „Studienverlauf &amp; Prüfungen“ öffnen, Studienverlauf als Liste sortieren und alles markieren, kopieren und hier einfügen.</p>
         <label class="feld-label" for="oc-text">Text aus dem Online-Campus</label>
         <textarea id="oc-text" name="oc-text" rows="7"></textarea>
         <button type="button" id="btn-einlesen" class="button button-primaer">Einlesen</button>
@@ -37,7 +37,7 @@
       <section class="karte" aria-labelledby="h-beispiel">
         <p class="schritt schritt-oder">Oder</p>
         <h2 id="h-beispiel">Beispiel laden</h2>
-        <p class="erklaerung">Kein eigener Verlauf zur Hand? Der Beispieldatensatz enthält einen kompletten Studiengang mit 180 CP und erfundenen Noten.</p>
+        <p class="erklaerung">Der Beispieldatensatz enthält einen kompletten Studiengang mit 180 CP und erfundenen Noten. Er dient zum ausprobieren des Notenziel-Rechners.</p>
         <button type="button" id="btn-beispiel" class="button button-sekundaer">Beispiel laden</button>
       </section>
     </div>
@@ -47,7 +47,7 @@
       <div class="inhalt">
         <p class="schritt schritt-2">Schritt 2</p>
         <h2 id="h-formular" class="titel-gross" tabindex="-1">Noten prüfen und Ziel festlegen</h2>
-        <p class="erklaerung">Prüfe die erkannten Noten, korrigiere sie bei Bedarf und trage deine Wunsch-Endnote ein.</p>
+        <p class="erklaerung">Prüfe die erkannten Noten, korrigiere sie bei Bedarf und trage dein Notenziel ein.</p>
 
         <form id="modulformular" novalidate>
           <div id="fehlerliste" aria-live="polite"></div>
@@ -55,8 +55,8 @@
 
           <div class="zielbox">
             <div class="zielbox-text">
-              <label class="ziel-label" for="zielschnitt">Deine Wunsch-Endnote</label>
-              <p id="zielschnitt-hinweis" class="hinweis">Zum Beispiel 1,9</p>
+              <label class="ziel-label" for="zielschnitt">Dein Notenziel</label>
+              <p id="zielschnitt-hinweis" class="hinweis">Zum Beispiel 1,7</p>
             </div>
             <div class="zielbox-eingabe">
               <input type="text" id="zielschnitt" name="zielschnitt" inputmode="decimal" autocomplete="off" aria-describedby="zielschnitt-hinweis">
@@ -76,7 +76,7 @@
   </main>
 
   <footer class="seitenfuss">
-    <p class="inhalt">Notenziel-Rechner · Projekt im Modul Web Technologie · Unverbindliche Orientierung, maßgeblich ist das Prüfungsamt.</p>
+    <p class="inhalt">Notenziel-Rechner · Projekt im Modul Web Technologie · Orientierung nach Rahmenprüfungsordnung 01.09.2026.</p>
   </footer>
 
   <script src="einlesen.js" defer></script>
