@@ -1,7 +1,87 @@
+<!DOCTYPE html>
 <!--
-  index.html: Eingabeseite des Notenziel-Rechners.
-  Enthält das Textfeld zum Einfügen des OC-Studienverlaufs, das Formular mit
-  den Modulen (ein fieldset mit legend pro Semester), den Zielschnitt und den
-  Berechnen-Button. Bindet style.css und die Skripte aus public/ ein.
+  index.html: die einzige Seite des Notenziel-Rechners.
+  Enthält das feste Grundgerüst mit drei Schritten: Daten holen, Noten prüfen,
+  Ergebnis. Semester, Module und Ergebnis werden später per JavaScript in die
+  leeren Container eingesetzt. Bindet style.css und die Skripte aus public/ ein.
   Zuständig: Frontend
 -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notenziel-Rechner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="seitenkopf inhalt">
+    <h1>Notenziel-Rechner</h1>
+    <p class="unterzeile">Welche Noten brauchst du in den offenen Modulen für deine Wunsch-Endnote? Berechnet nach § 35 RPO.</p>
+  </header>
+
+  <main>
+    <!-- Schritt 1: Daten holen -->
+    <div class="inhalt karten">
+      <section class="karte karte-breit" aria-labelledby="h-einfuegen">
+        <p class="schritt schritt-1">Schritt 1</p>
+        <h2 id="h-einfuegen">Studienverlauf einfügen</h2>
+        <p class="erklaerung">Im Online-Campus „Studienverlauf &amp; Prüfungen“ öffnen, Studienverlauf als Liste sortieren und alles markieren, kopieren und hier einfügen.</p>
+        <label class="feld-label" for="oc-text">Text aus dem Online-Campus</label>
+        <textarea id="oc-text" name="oc-text" rows="7"></textarea>
+        <button type="button" id="btn-einlesen" class="button button-primaer">Einlesen</button>
+      </section>
+
+      <section class="karte" aria-labelledby="h-beispiel">
+        <p class="schritt schritt-oder">Oder</p>
+        <h2 id="h-beispiel">Beispiel laden</h2>
+        <p class="erklaerung">Der Beispieldatensatz enthält einen kompletten Studiengang mit 180 CP und erfundenen Noten. Er dient zum ausprobieren des Notenziel-Rechners.</p>
+        <button type="button" id="btn-beispiel" class="button button-sekundaer">Beispiel laden</button>
+      </section>
+    </div>
+
+    <!-- Schritt 2: Noten prüfen. tabindex="-1", damit der Fokus per JS auf die Überschrift springen kann -->
+    <section class="band" aria-labelledby="h-formular">
+      <div class="inhalt">
+        <p class="schritt schritt-2">Schritt 2</p>
+        <h2 id="h-formular" class="titel-gross" tabindex="-1">Noten prüfen und Ziel festlegen</h2>
+        <p class="erklaerung">Prüfe die erkannten Noten, korrigiere sie bei Bedarf und trage dein Notenziel ein.</p>
+
+        <form id="modulformular" novalidate>
+          <div id="fehlerliste" aria-live="polite"></div>
+          <div id="semester-liste"></div>
+
+          <div class="zielbox">
+            <div class="zielbox-text">
+              <label class="ziel-label" for="zielschnitt">Dein Notenziel</label>
+              <p id="zielschnitt-hinweis" class="hinweis">Zum Beispiel 1,7</p>
+            </div>
+            <div class="zielbox-eingabe">
+              <input type="text" id="zielschnitt" name="zielschnitt" inputmode="decimal" autocomplete="off" aria-describedby="zielschnitt-hinweis">
+              <button type="submit" class="button button-primaer">Berechnen</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Schritt 3: bleibt versteckt, bis ein Ergebnis da ist -->
+    <section id="ergebnis" class="inhalt ergebnis" aria-labelledby="h-ergebnis" hidden>
+      <p class="schritt schritt-3">Schritt 3</p>
+      <h2 id="h-ergebnis" tabindex="-1">Ergebnis</h2>
+      <figure id="diagramm"></figure>
+    </section>
+  </main>
+
+  <footer class="seitenfuss">
+    <p class="inhalt">Notenziel-Rechner · Projekt im Modul Web Technologie · Orientierung nach Rahmenprüfungsordnung 01.09.2026.</p>
+  </footer>
+
+  <script src="einlesen.js" defer></script>
+  <script src="formular.js" defer></script>
+  <script src="ergebnis.js" defer></script>
+  <script src="diagramm.js" defer></script>
+</body>
+</html>
