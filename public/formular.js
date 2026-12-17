@@ -100,11 +100,16 @@
       legend.textContent = "Semester " + nummer;
       fieldset.appendChild(legend);
 
+      // Wrapper nur fürs Aussehen: Alle Zeilen eines Semesters stehen
+      // zusammen in einer Box mit Hintergrund und runden Ecken.
+      const box = document.createElement("div");
+      box.className = "modul-box";
       for (const modul of module) {
         if (modul.semester === nummer) {
-          fieldset.appendChild(modulZeile(modul));
+          box.appendChild(modulZeile(modul));
         }
       }
+      fieldset.appendChild(box);
       semesterListe.appendChild(fieldset);
     }
 
@@ -116,28 +121,39 @@
   // Ziffer beginnen und querySelector solche IDs sonst nicht findet.
   function modulZeile(modul) {
     const zeile = document.createElement("div");
+    zeile.className = "modulzeile";
     const cp = document.createElement("span");
+    cp.className = "modul-cp";
     cp.textContent = " " + modul.cp + " CP ";
+
+    // Wrapper nur fürs Aussehen: Name und CP stehen links untereinander.
+    const info = document.createElement("div");
+    info.className = "modul-info";
 
     // anerkannt / bestanden: nur anzeigen, kein Notenfeld.
     if (modul.status !== "benotet" && modul.status !== "offen") {
       const name = document.createElement("span");
+      name.className = "modul-name";
       name.textContent = modul.name;
       const status = document.createElement("span");
+      status.className = "modul-status";
       status.textContent = modul.status;
-      zeile.append(name, cp, status);
+      info.append(name, cp, status);
+      zeile.append(info);
       return zeile;
     }
 
     // Der Modulname ist das sichtbare Label des Notenfelds. So liest ein
     // Screenreader beim Notenfeld den Modulnamen vor.
     const name = document.createElement("label");
+    name.className = "modul-name";
     name.id = "name-" + modul.id;
     name.htmlFor = "note-" + modul.id;
     name.textContent = modul.name;
 
     const notenFeld = document.createElement("input");
     notenFeld.type = "text";
+    notenFeld.className = "notenfeld";
     notenFeld.id = "note-" + modul.id;
     notenFeld.inputMode = "decimal";
     notenFeld.autocomplete = "off";
@@ -145,7 +161,8 @@
       notenFeld.value = mitKomma(modul.note);
     }
 
-    zeile.append(name, cp, notenFeld);
+    info.append(name, cp);
+    zeile.append(info, notenFeld);
 
     // Nur offene Module bekommen die Checkbox "fixiert".
     if (modul.status === "offen") {
@@ -164,7 +181,11 @@
       // "fixiert" und dem Modulnamen zusammen.
       checkbox.setAttribute("aria-labelledby", fixLabel.id + " " + name.id);
 
-      zeile.append(checkbox, fixLabel);
+      // Wrapper nur fürs Aussehen: Checkbox und Label nebeneinander.
+      const fix = document.createElement("div");
+      fix.className = "fix";
+      fix.append(checkbox, fixLabel);
+      zeile.append(fix);
     }
 
     return zeile;
