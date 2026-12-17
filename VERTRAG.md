@@ -208,6 +208,7 @@ Der Server sammelt alle Fehler und schickt sie zusammen. `feld` nennt das Eingab
 | module | fehlt, kein Array oder leer | Mindestens ein Modul angeben |
 | module | ein Modul ohne `id` | Modul ohne ID |
 | module | mehr als ein Modul mit `kolloquium: true` | Es darf nur ein Kolloquium geben |
+| module | kein Modul mit `kolloquium: true` | Kolloquium fehlt |
 | `<id>.id` | ID kommt mehrfach vor | Modul-ID ist doppelt |
 | `<id>.name` | fehlt oder leer | Modulname fehlt |
 | `<id>.cp` | keine Zahl oder nicht größer 0 (Ausnahme: 0 bei `bestanden`) | Credit Points müssen größer als 0 sein |
@@ -246,6 +247,7 @@ Ein unerreichbares Ziel ist **kein** Fehler, sondern Antwort 200 mit `erreichbar
 - Neues Modul: Name, CP > 0, Semester, Note optional, Fixieren optional
 - Fixiert nur mit eingetragener Note (oder wenn alle Teilleistungen fixiert sind)
 - Teilleistungen: alle fixiert oder keine. Wenn fixiert, dann jede mit Note und Gewicht, Gewichte zusammen 100 % (in ganzen Prozent vergleichen, z. B. 0.7 + 0.2 + 0.1 ergibt in JavaScript nicht genau 1)
+- Genau ein Modul muss das Kolloquium sein. Der Browser prüft das vor dem Senden, der Server antwortet sonst mit 400.
 - Browser: Popup am Feld (Constraint Validation API) + Fehlerliste über dem Formular
 - Server: prüft alles erneut, antwortet mit 400 und Fehlerliste
 
