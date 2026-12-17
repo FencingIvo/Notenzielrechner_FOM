@@ -22,6 +22,7 @@
   --fix: #F2A93B;
   --fix-text: #A15C00;
   --fix-tint: #FFF4E0;
+  --fix-akzent: #C77700;   /* Haken der Checkbox "fixiert" */
   --ziel: #7A5AF8;
   --best: #2C6E91;
   --fehler: #C0262D;
@@ -234,9 +235,138 @@ textarea {
   min-height: 54px;
 }
 
+/* Überschriften bekommen den Fokus nur per JavaScript (tabindex="-1"),
+   deshalb hier kein Fokusrahmen. Buttons und Felder behalten ihren. */
+#h-formular:focus,
+#h-ergebnis:focus {
+  outline: none;
+}
+
+#modulformular {
+  margin-top: 28px;
+}
+
+/* Fehlerliste: nur sichtbar, wenn etwas drinsteht */
+#fehlerliste {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--fehler);
+  border-radius: 10px;
+  background: var(--fehler-tint);
+  color: var(--fehler);
+}
+
+#fehlerliste:empty {
+  display: none;
+}
+
+#fehlerliste ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Semester: fieldset ohne Browser-Rahmen */
+#semester-liste fieldset {
+  min-width: 0; /* sonst wird ein fieldset nie schmaler als sein Inhalt */
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+#semester-liste fieldset + fieldset {
+  margin-top: 32px;
+}
+
+#semester-liste legend {
+  padding: 0 0 10px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Box mit allen Modulzeilen eines Semesters */
+.modul-box {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+/* Modulzeile: links Name und CP, dann Notenfeld, dann "fixiert" */
+.modulzeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 104px;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 20px;
+}
+
+/* Linie nur zwischen den Zeilen, nicht über der ersten */
+.modulzeile + .modulzeile {
+  border-top: 1px solid var(--line);
+}
+
+.modul-name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere; /* lange Namen brechen um */
+}
+
+.modul-cp,
+.modul-status {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notenfeld {
+  width: 76px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.fix {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.fix input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--fix-akzent);
+}
+
+/* Angehakt: Notenfeld derselben Zeile wird orange (nur CSS, kein JS) */
+.modulzeile:has(.fix input:checked) .notenfeld {
+  border-color: var(--fix);
+  background: var(--fix-tint);
+}
+
 /* ---------- Schritt 3 ---------- */
 .ergebnis {
   padding-block: 56px;
+}
+
+/* Vorläufiges Rohergebnis als JSON-Text */
+#ergebnis pre {
+  margin: 20px 0 0;
+  padding: 20px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--card);
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 14px;
 }
 
 /* ---------- Footer ---------- */
@@ -268,6 +398,15 @@ textarea {
 
   .zielbox {
     align-items: flex-start;
+  }
+
+  /* Zwei Spalten: "fixiert" rutscht in eine eigene Zeile unter den Namen */
+  .modulzeile {
+    grid-template-columns: minmax(0, 1fr) 76px;
+  }
+
+  .fix {
+    grid-column: 1 / -1;
   }
 }
 
