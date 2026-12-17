@@ -180,6 +180,33 @@ textarea {
   resize: vertical;
 }
 
+/* Hinweise nach dem Einlesen: nur sichtbar, wenn etwas drinsteht */
+#einlesen-hinweise {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--fix);
+  border-radius: 10px;
+  background: var(--fix-tint);
+  color: var(--fix-text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+#einlesen-hinweise:empty {
+  display: none;
+}
+
+#einlesen-hinweise p {
+  margin: 0;
+  font-weight: 600;
+}
+
+#einlesen-hinweise ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
 /* ---------- Schritt 2 ---------- */
 .band {
   padding-block: 56px;
