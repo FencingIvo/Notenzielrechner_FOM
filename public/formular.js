@@ -84,6 +84,15 @@
     }
   }
 
+  // Wird von einlesen.js aufgerufen, wenn der OC-Text eingelesen wurde.
+  // Danach läuft alles genauso wie beim Beispiel.
+  function moduleUebernehmen(neueModule) {
+    fehlerliste.textContent = "";
+    ergebnisZuruecksetzen();
+    module = neueModule;
+    formularAufbauen();
+  }
+
   // ---------- 2. Formular aufbauen ----------
 
   function formularAufbauen() {
@@ -272,4 +281,8 @@
 
   btnBeispiel.addEventListener("click", beispielLaden);
   formular.addEventListener("submit", absenden);
+
+  // Die einzige Funktion, die von außen erreichbar ist. einlesen.js braucht
+  // sie, um die eingelesenen Module an das Formular zu geben.
+  window.formularMitModulen = moduleUebernehmen;
 })();
