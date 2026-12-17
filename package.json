@@ -1,3 +1,15 @@
 {
-  "description": "Projektdatei für Node: Name, Modulsystem, Abhängigkeiten und die Befehle npm start (Server starten) und npm test (Tests ausführen). Zuständig: Backend"
+  "name": "notenziel-rechner",
+  "version": "1.0.0",
+  "description": "Projektdatei für Node: Name, Modulsystem, Abhängigkeiten und die Befehle npm start (Server starten) und npm test (Tests ausführen). Zuständig: Backend",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
 }
