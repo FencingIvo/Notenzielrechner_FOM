@@ -5,7 +5,7 @@
  * Teilt Module laut data/regel.json auf (z. B. "Thesis / Kolloquium"),
  * überspringt Kompetenz-Checks und meldet nicht erkannte Zeilen als Hinweis.
  * Eingefügten Text nur per textContent ausgeben, nie per innerHTML.
- * Zuständig: Frontend
+ * Zuständig: Ivo (K-03 übernommen)
  */
 
 // So ist der Text aus dem Online-Campus aufgebaut (siehe data/beispiel-oc.txt):

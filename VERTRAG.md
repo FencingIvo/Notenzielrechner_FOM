@@ -7,7 +7,7 @@ gemeinsam geändert.
 
 Zuständig: gemeinsam
 # VERTRAG.md – Notenziel-Rechner
-Stand: 12.12.2026 · Kevin Chodowiec, Ivo Wundling
+Stand: 18.12.2026 · Kevin Chodowiec, Ivo Wundling
 
 ## 1. Datenmodell
 ### Modul
@@ -254,12 +254,15 @@ Ein unerreichbares Ziel ist **kein** Fehler, sondern Antwort 200 mit `erreichbar
 ## 5. Zuständigkeiten
 | Datei | Wer |
 |---|---|
-| public/index.html, public/einlesen.js, public/formular.js | Kevin |
+| public/index.html, public/formular.js | Kevin |
+| public/einlesen.js (Parser für den OC-Text, K-03) | Ivo |
 | public/ergebnis.js (Kopfbereich, Modulblöcke) | Kevin |
 | public/diagramm.js (Ist, Ziel, Prognose, Semesterprognose) | Ivo |
 | public/data/beispiel.json, public/data/regel.json | Ivo |
 | server.js, lib/rechnung.js, test/rechnung.test.js, package.json | Ivo |
 | public/style.css, public/data/beispiel-oc.txt, README.md, VERTRAG.md, CLAUDE.md | gemeinsam |
+
+Schnittstelle Einlesen → Formular: `einlesen.js` übergibt die eingelesenen Module über `window.formularMitModulen(module)` an `formular.js`. Das Formular baut sich danach genauso auf wie beim Beispiel.
 
 Eine Seite: Eingabe und Ergebnis stehen beide in `index.html`. Der Ergebnisbereich ist zuerst ausgeblendet. Nach der Antwort füllen ihn `ergebnis.js` und `diagramm.js`, dann wird er eingeblendet. Das Formular bleibt dabei ausgefüllt, so kann man direkt neu berechnen.
 
@@ -269,5 +272,5 @@ Eine Seite: Eingabe und Ergebnis stehen beide in `index.html`. Der Ergebnisberei
 - Prompt-Protokoll in `protokoll/kevin/` und `protokoll/ivo/`: Datum, Ziel, Prompt wörtlich, Ausgabe/Screenshot, Fehler, Änderung. Screenshots als `JJJJ-MM-TT_nr.png`
 - KI-Werkzeug: Claude Code (Modell und Version notieren)
 - Offen: Prüfungsamt bestätigt Gewichtung der Thesis (zuständig: ___)
-- Offen: Rechenregeln in Abschnitt 3 von Ivo abnehmen lassen (Testfall 1 von 1,42 auf 1,44 korrigiert, Testfall 2 neu)
+- Erledigt: Rechenregeln aus Abschnitt 3 in I-03 umgesetzt, Testfall 1 und 2 laufen als Tests in test/rechnung.test.js
 - Offen: Wird die Modulnote aus Teilleistungen gerundet oder abgeschnitten? Bis zur Klärung wird mit der ungerundeten Summe gerechnet.
