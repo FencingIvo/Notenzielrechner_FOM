@@ -49,7 +49,7 @@
       <div class="inhalt">
         <p class="schritt schritt-2">Schritt 2</p>
         <h2 id="h-formular" class="titel-gross" tabindex="-1">Noten prüfen und Ziel festlegen</h2>
-        <p class="erklaerung">Prüfe die erkannten Noten, korrigiere sie bei Bedarf und trage dein Notenziel ein.</p>
+        <p class="erklaerung">Prüfe die erkannten Noten, korrigiere sie bei Bedarf und trage dein Notenziel ein. Für offene Module ohne Note rechnet der Notenziel-Rechner aus, welche Note du brauchst. Kennst du eine Note schon, trag sie ein: Sie wird dann fixiert, also fest eingerechnet.</p>
 
         <form id="modulformular" novalidate>
           <div id="fehlerliste" aria-live="polite"></div>
@@ -76,6 +76,47 @@
       <figure id="diagramm"></figure>
     </section>
   </main>
+
+  <!-- Dialog "Modul hinzufügen". Steht außerhalb von #modulformular, weil
+       Formulare nicht verschachtelt sein dürfen. method="dialog": Absenden
+       schickt nichts an den Server, sondern schließt nur den Dialog.
+       Ohne novalidate, damit der Browser required/min/step selbst prüft. -->
+  <dialog id="dialog-modul" aria-labelledby="h-dialog-modul">
+    <form id="dialog-formular" method="dialog">
+      <h2 id="h-dialog-modul">Modul hinzufügen</h2>
+
+      <label class="feld-label" for="neu-name">Name</label>
+      <input type="text" id="neu-name" required autocomplete="off">
+
+      <label class="feld-label" for="neu-cp">CP</label>
+      <input type="number" id="neu-cp" required min="1" max="30" step="1">
+
+      <label class="feld-label" for="neu-semester">Semester</label>
+      <input type="number" id="neu-semester" required min="1" max="10" step="1">
+
+      <fieldset id="neu-status-gruppe" aria-describedby="neu-status-hinweis">
+        <legend>Status</legend>
+        <label class="dialog-auswahl"><input type="radio" name="neu-status" value="benotet"> Bereits benotet</label>
+        <label class="dialog-auswahl"><input type="radio" name="neu-status" value="offen" checked> Noch offen</label>
+        <label class="dialog-auswahl"><input type="radio" name="neu-status" value="anerkannt"> Anerkannt (ohne Note)</label>
+        <p id="neu-status-hinweis" class="hinweis">Anerkannte Module ohne Note zählen nicht in die Endnote. Wurde ein Modul mit Note anerkannt, wähle ‚Bereits benotet‘.</p>
+      </fieldset>
+
+      <label class="feld-label" for="neu-note">Note</label>
+      <input type="text" id="neu-note" inputmode="decimal" autocomplete="off" aria-describedby="neu-note-hinweis">
+      <p id="neu-note-hinweis" class="hinweis">Zum Beispiel 1,7. Pflicht bei „Bereits benotet“.</p>
+
+      <label class="dialog-auswahl"><input type="checkbox" id="neu-fixiert" aria-describedby="neu-fixiert-hinweis"> Note fixieren</label>
+      <p id="neu-fixiert-hinweis" class="hinweis">Fixiert heißt: Diese Note wird fest eingerechnet. Ohne Haken rechnet der Notenziel-Rechner aus, welche Note du in diesem Modul brauchst.</p>
+      <label class="dialog-auswahl"><input type="checkbox" id="neu-kolloquium" aria-describedby="neu-kolloquium-hinweis"> Das ist das Kolloquium</label>
+      <p id="neu-kolloquium-hinweis" class="hinweis" hidden>Es gibt schon ein Kolloquium</p>
+
+      <div class="dialog-buttons">
+        <button type="button" id="btn-dialog-abbrechen" class="button button-sekundaer">Abbrechen</button>
+        <button type="submit" class="button button-primaer">Hinzufügen</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer class="seitenfuss">
     <p class="inhalt">Notenziel-Rechner · Projekt im Modul Web Technologie · Orientierung nach Rahmenprüfungsordnung 01.09.2026.</p>
