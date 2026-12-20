@@ -318,10 +318,10 @@ textarea {
   background: var(--bg);
 }
 
-/* Modulzeile: links Name und CP, dann Notenfeld, dann "fixiert" */
+/* Modulzeile: links Name und CP, dann Notenfeld, dann "fixiert", dann "Entfernen" */
 .modulzeile {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 104px;
+  grid-template-columns: minmax(0, 1fr) 76px 104px auto;
   gap: 14px;
   align-items: center;
   padding: 12px 20px;
@@ -380,6 +380,138 @@ textarea {
   background: var(--fix-tint);
 }
 
+/* "Entfernen" immer in der 4. Spalte, auch wenn "fixiert" fehlt (benotet) */
+.button-entfernen {
+  grid-column: 4;
+}
+
+/* Letzte Zeile jeder Semester-Box mit "+ Modul hinzufügen" */
+.hinzufuegen-zeile {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Unterer Button: Platzhalter für das nächste Semester, so breit wie eine
+   Semester-Box, gestrichelter Rahmen, kein grauer Hintergrund */
+.button-platzhalter {
+  display: block;
+  width: 100%;
+  margin-top: 32px;
+  padding-block: 18px;
+  border: 2px dashed var(--input-border);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+}
+
+/* Kolloquium: Schild unter dem Namen, daneben der Anteil an der Endnote */
+.kolloquium-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.schild {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.kolloquium-anteil {
+  color: var(--muted);
+}
+
+#semester-liste .leerhinweis {
+  color: var(--muted);
+}
+
+/* ---------- Dialog "Modul hinzufügen" ---------- */
+#dialog-modul {
+  width: min(440px, calc(100% - 32px));
+  padding: 28px;
+  border: none;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--text);
+}
+
+#dialog-modul::backdrop {
+  background: rgb(20 33 61 / 0.5); /* --text mit Transparenz */
+}
+
+/* Felder untereinander */
+#dialog-formular {
+  display: flex;
+  flex-direction: column;
+}
+
+#dialog-modul input[type="text"],
+#dialog-modul input[type="number"] {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Deaktiviertes Feld (z. B. Note bei "Anerkannt") sichtbar grau */
+#dialog-modul input[type="text"]:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+#dialog-modul fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: none;
+}
+
+#dialog-modul legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#dialog-modul .hinweis {
+  margin-top: 4px;
+}
+
+/* Radiobutton bzw. Checkbox mit Text, ganze Zeile klickbar (44px) */
+.dialog-auswahl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.dialog-auswahl input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* Deaktiviert (z. B. "Note fixieren" ohne Note): Text grau */
+.dialog-auswahl:has(input:disabled) {
+  color: var(--muted);
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
 /* ---------- Schritt 3 ---------- */
 .ergebnis {
   padding-block: 56px;
@@ -434,6 +566,12 @@ textarea {
 
   .fix {
     grid-column: 1 / -1;
+  }
+
+  /* "Entfernen" bekommt eine eigene Zeile, links ausgerichtet */
+  .button-entfernen {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 
