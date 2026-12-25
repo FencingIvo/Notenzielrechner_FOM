@@ -1,7 +1,8 @@
 /**
  * formular.js: Logik des Eingabeformulars.
  * Lädt das Beispiel per fetch, baut das Formular aus der Modulliste,
- * Module hinzufügen/löschen, Noten fixieren, Zielschnitt.
+ * Module hinzufügen/löschen, Noten fixieren, Zielschnitt,
+ * Semester ein- und ausklappen (details/summary).
  * Prüft die Eingaben im Browser (Constraint Validation API, Fehler am Feld
  * per aria-describedby/aria-invalid) und schickt die Daten per
  * POST /api/berechnung an den Server. Ordnet 400-Antworten dem richtigen
@@ -41,6 +42,12 @@
   // Anteil des Kolloquiums an der Endnote aus data/regel.json (z. B. 0.1).
   // Bleibt null, wenn die Regel nicht geladen werden konnte.
   let anteilKolloquium = null;
+
+  // Merkt sich pro Semester, ob es auf- (true) oder zugeklappt (false) ist.
+  // Schlüssel ist die Semesternummer. So bleibt der Zustand beim Neuaufbau
+  // (hinzufügen/löschen) erhalten. Beim Laden wird die Map geleert, dann
+  // gilt wieder der Standard aus formularAufbauen().
+  const semesterOffen = new Map();
 
   // ---------- Hilfsfunktionen ----------
 
@@ -95,6 +102,8 @@
       }
       const daten = await antwort.json();
       module = daten.module;
+      // Neue Daten: gemerkte Klapp-Zustände gelten nicht mehr.
+      semesterOffen.clear();
       formularAufbauen();
       hFormular.focus();
     } catch (fehler) {
@@ -125,6 +134,8 @@
     fehlerliste.textContent = "";
     ergebnisZuruecksetzen();
     module = neueModule;
+    // Wie beim Beispiel: wieder mit dem Standard-Klappzustand starten.
+    semesterOffen.clear();
     formularAufbauen();
     hFormular.focus();
   }
@@ -152,17 +163,29 @@
 
     for (const nummer of semesterNummern) {
       const fieldset = document.createElement("fieldset");
+      // Die legend bleibt für Screenreader (Name der Gruppe), ist aber nur
+      // visuell versteckt. Sichtbar ist der Titel in der summary.
       const legend = document.createElement("legend");
+      legend.className = "sr-only";
       legend.textContent = "Semester " + nummer;
       fieldset.appendChild(legend);
 
       // Wrapper nur fürs Aussehen: Alle Zeilen eines Semesters stehen
       // zusammen in einer Box mit Hintergrund und runden Ecken.
+      // Nebenbei zählen wir für die Kopfzeile: Module, CP und offene Module.
       const box = document.createElement("div");
       box.className = "modul-box";
+      let anzahl = 0;
+      let cpSumme = 0;
+      let anzahlOffen = 0;
       for (const modul of module) {
         if (modul.semester === nummer) {
           box.appendChild(modulZeile(modul));
+          anzahl = anzahl + 1;
+          cpSumme = cpSumme + modul.cp;
+          if (modul.status === "offen") {
+            anzahlOffen = anzahlOffen + 1;
+          }
         }
       }
 
@@ -183,7 +206,44 @@
       box.appendChild(hinzuZeile);
 
       fieldset.appendChild(box);
-      semesterListe.appendChild(fieldset);
+
+      // Ein- und ausklappbarer Rahmen ums Semester. Die summary ist die
+      // sichtbare Kopfzeile: Klick, Enter oder Leertaste klappt um.
+      const details = document.createElement("details");
+      details.className = "semester";
+      const summary = document.createElement("summary");
+      const titel = document.createElement("span");
+      titel.className = "semester-titel";
+      titel.textContent = "Semester " + nummer;
+      // Info als Text, nicht nur als Farbe, z. B. "5 Module · 30 CP · 2 offen".
+      const info = document.createElement("span");
+      info.className = "semester-info";
+      const modulWort = anzahl === 1 ? " Modul" : " Module";
+      const offenText = anzahlOffen === 0 ? "erledigt" : anzahlOffen + " offen";
+      info.textContent = anzahl + modulWort + " · " + cpSumme + " CP · " + offenText;
+      summary.append(titel, info);
+      details.append(summary, fieldset);
+
+      // Zustand: gemerkt (nach Hinzufügen/Löschen) oder Standard (nach dem
+      // Laden): Semester ohne offene Module zu, alle anderen offen.
+      // Der Zustand wird gleich wieder in die Map geschrieben. Sonst würde
+      // z. B. nach dem Löschen des letzten offenen Moduls neu gerechnet und
+      // das Semester klappte von selbst zu.
+      let offen;
+      if (semesterOffen.has(nummer)) {
+        offen = semesterOffen.get(nummer);
+      } else {
+        offen = anzahlOffen > 0;
+      }
+      semesterOffen.set(nummer, offen);
+      details.open = offen;
+
+      // Klappt der Nutzer um, merken wir uns den neuen Zustand.
+      details.addEventListener("toggle", () => {
+        semesterOffen.set(nummer, details.open);
+      });
+
+      semesterListe.appendChild(details);
     }
 
     // Unterer Button, sieht aus wie ein Platzhalter für das nächste Semester.
@@ -459,6 +519,9 @@
     // noch nicht abgeschickte Noten beim Neuaufbau verloren.
     module = moduleEinsammeln();
     module.push(neuesModul);
+    // Das Semester des neuen Moduls aufklappen (auch ein ganz neues
+    // Semester), sonst wäre das Notenfeld unten nicht fokussierbar.
+    semesterOffen.set(neuesModul.semester, true);
     // Altes Ergebnis und alte Fehler passen nicht mehr zur Modulliste.
     fehlerliste.textContent = "";
     ergebnisZuruecksetzen();

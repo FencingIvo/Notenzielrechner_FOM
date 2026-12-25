@@ -107,7 +107,8 @@ h2 {
 
 .button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+summary:focus-visible {
   outline: 3px solid rgb(47 111 237 / 0.6); /* --primary mit Transparenz */
   outline-offset: 2px;
 }
@@ -300,15 +301,74 @@ textarea {
   border: none;
 }
 
-#semester-liste fieldset + fieldset {
+/* Abstand zwischen den Semestern */
+.semester + .semester {
   margin-top: 32px;
 }
 
-#semester-liste legend {
-  padding: 0 0 10px;
+/* Kopfzeile des Semesters: links Pfeil und Titel, rechts die Info.
+   Mindestens 44px hoch, damit sie gut klickbar ist. */
+.semester summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  list-style: none; /* Standardpfeil des Browsers aus (Firefox, Chrome) */
+}
+
+/* Standardpfeil aus in Safari */
+.semester summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Eigener Pfeil: Winkel aus zwei Rahmenlinien. Zu: nach rechts. */
+.semester summary::before {
+  content: "";
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+}
+
+/* Offen: Pfeil nach unten, kleiner Abstand zur Box darunter */
+.semester[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.semester[open] summary {
+  margin-bottom: 10px;
+}
+
+.semester-titel {
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.01em;
+}
+
+/* margin-left: auto schiebt die Info an den rechten Rand */
+.semester-info {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+/* Nur für Screenreader: unsichtbar, aber weiter vorgelesen
+   (übliches Clip-Muster). display: none würde es auch dort verstecken. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Box mit allen Modulzeilen eines Semesters */
