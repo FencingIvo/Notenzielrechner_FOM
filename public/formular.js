@@ -303,7 +303,9 @@
     zeile.className = "modulzeile";
     const cp = document.createElement("span");
     cp.className = "modul-cp";
-    cp.textContent = " " + modul.cp + " CP ";
+    // CP und Status in einer Zeile, z. B. "10 CP · benotet". Der Status
+    // steht als Text da, damit man ihn nicht nur an der Farbe erkennt.
+    cp.textContent = " " + modul.cp + " CP · " + modul.status + " ";
 
     // Wrapper nur fürs Aussehen: Name und CP stehen links untereinander.
     const info = document.createElement("div");
@@ -314,14 +316,11 @@
       const name = document.createElement("span");
       name.className = "modul-name";
       name.textContent = modul.name;
-      const status = document.createElement("span");
-      status.className = "modul-status";
-      status.textContent = modul.status;
       info.append(name);
       if (modul.kolloquium) {
         info.append(kolloquiumSchild());
       }
-      info.append(cp, status);
+      info.append(cp);
       zeile.append(info, entfernenButton(modul));
       return zeile;
     }
@@ -337,6 +336,10 @@
     const notenFeld = document.createElement("input");
     notenFeld.type = "text";
     notenFeld.className = "notenfeld";
+    // Benotete Felder sehen per CSS dezenter aus, bleiben aber änderbar.
+    if (modul.status === "benotet") {
+      notenFeld.classList.add("notenfeld-benotet");
+    }
     notenFeld.id = "note-" + modul.id;
     notenFeld.inputMode = "decimal";
     notenFeld.autocomplete = "off";
@@ -726,7 +729,14 @@
           zumFeld(feld);
         });
         li.appendChild(link);
-        feldMarkieren(feld, eintrag.meldung);
+        // Hilfe nur unter dem Feld: Fehlt bei einem benoteten Modul die
+        // Note, war es vielleicht falsch erkannt. Liste und Browser-Popup
+        // behalten "Note fehlt" (wortgleich mit dem Server).
+        let zusatz = "";
+        if (eintrag.modul && eintrag.modul.status === "benotet" && eintrag.meldung === "Note fehlt") {
+          zusatz = "Das Modul ist als benotet erkannt. Ist es noch offen, entferne es und füge es als ‚Noch offen‘ wieder hinzu.";
+        }
+        feldMarkieren(feld, eintrag.meldung, zusatz);
       } else {
         li.textContent = text;
       }
@@ -741,7 +751,8 @@
 
   // Markiert ein Feld als fehlerhaft: Meldung für den Browser, aria-invalid,
   // sichtbare Meldung darunter, per aria-describedby mit dem Feld verbunden.
-  function feldMarkieren(feld, meldung) {
+  // zusatz (optional) steht nur in der sichtbaren Meldung, nicht im Popup.
+  function feldMarkieren(feld, meldung, zusatz) {
     // Ein Feld zeigt nur eine Meldung, die erste. In der Liste stehen alle.
     if (markierteFelder.includes(feld)) {
       return;
@@ -759,6 +770,9 @@
     text.className = "feld-fehler";
     text.id = "fehler-" + feld.id;
     text.textContent = meldung;
+    if (zusatz) {
+      text.textContent = meldung + ". " + zusatz;
+    }
     // In der Modulzeile und in der Zielbox ans Ende des Containers, damit
     // die Meldung per CSS über die ganze Breite darunter steht. Sonst
     // direkt hinter das Feld.
