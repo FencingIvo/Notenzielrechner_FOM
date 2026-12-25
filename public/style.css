@@ -447,8 +447,7 @@ textarea {
   overflow-wrap: anywhere; /* lange Namen brechen um */
 }
 
-.modul-cp,
-.modul-status {
+.modul-cp {
   display: block;
   color: var(--muted);
   font-size: 13px;
@@ -466,6 +465,19 @@ textarea {
   font-size: 17px;
   font-weight: 600;
   text-align: center;
+}
+
+/* Benotet: dezenter Hintergrund, aber änderbar. Text bleibt in --text,
+   nicht grau wie bei deaktivierten Feldern. */
+.notenfeld-benotet {
+  background: var(--bg);
+}
+
+/* Beim Tippen und bei einem Fehler wieder weiß wie ein normales Feld.
+   Den roten Rahmen setzt die Fehler-Regel weiter oben. */
+.notenfeld-benotet:focus,
+.notenfeld-benotet[aria-invalid="true"] {
+  background: var(--card);
 }
 
 .fix {
