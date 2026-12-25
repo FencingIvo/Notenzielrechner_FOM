@@ -49,6 +49,10 @@
   // gilt wieder der Standard aus formularAufbauen().
   const semesterOffen = new Map();
 
+  // Felder, die gerade als fehlerhaft markiert sind. Brauchen wir, um die
+  // Markierung vor der nächsten Prüfung wieder zu entfernen.
+  let markierteFelder = [];
+
   // ---------- Hilfsfunktionen ----------
 
   // Zeigt eine Liste von Meldungen in #fehlerliste an (nur per textContent).
@@ -75,6 +79,32 @@
     return Number.isNaN(zahl) ? null : zahl;
   }
 
+  // Die Notenregel aus VERTRAG Abschnitt 4, für Noten und den Zielschnitt.
+  // Gibt zurück, was nicht stimmt: "leer", "bereich" (keine Zahl oder
+  // außerhalb 1,0–4,0), "nachkomma" (mehr als eine Nachkommastelle) oder ""
+  // (in Ordnung). Die Nachkommastellen werden wie im Server am Zahlenwert
+  // geprüft: "2,30" ist 2.3 und erlaubt, "1,75" nicht.
+  function notenregel(text) {
+    const bereinigt = text.replace(/\s/g, "");
+    if (bereinigt === "") {
+      return "leer";
+    }
+    // Nur Ziffern, optional Komma oder Punkt und weitere Ziffern. Sonst würde
+    // z. B. "1,7x" durch parseFloat stillschweigend zu 1.7.
+    if (!/^\d+([.,]\d+)?$/.test(bereinigt)) {
+      return "bereich";
+    }
+    const zahl = zuZahl(bereinigt);
+    if (zahl < 1 || zahl > 4) {
+      return "bereich";
+    }
+    // 1.7 -> 17 -> 1.7 (gleich). 1.75 -> 17.5 -> gerundet 18 -> 1.8 (ungleich).
+    if (Math.round(zahl * 10) / 10 !== zahl) {
+      return "nachkomma";
+    }
+    return "";
+  }
+
   // Blendet #ergebnis wieder aus und entfernt das alte Rohergebnis,
   // damit nach einem Fehler kein veraltetes Ergebnis sichtbar bleibt.
   function ergebnisZuruecksetzen() {
@@ -93,7 +123,7 @@
   // ---------- 1. Beispiel laden ----------
 
   async function beispielLaden() {
-    fehlerliste.textContent = "";
+    fehlerZuruecksetzen();
     ergebnisZuruecksetzen();
     try {
       const antwort = await fetch("data/beispiel.json");
@@ -131,7 +161,7 @@
   // Wird von einlesen.js aufgerufen, wenn der OC-Text eingelesen wurde.
   // Danach läuft alles genauso wie beim Beispiel.
   function moduleUebernehmen(neueModule) {
-    fehlerliste.textContent = "";
+    fehlerZuruecksetzen();
     ergebnisZuruecksetzen();
     module = neueModule;
     // Wie beim Beispiel: wieder mit dem Standard-Klappzustand starten.
@@ -464,21 +494,20 @@
   }
 
   // Prüft das Notenfeld im Dialog. Gibt eine Fehlermeldung zurück oder "".
+  // Nutzt dieselbe Notenregel wie das Formular, z. B. ist "2,30" überall erlaubt.
   function notenFehler() {
-    const text = neuNote.value.trim();
-    if (text === "") {
+    const pruefung = notenregel(neuNote.value);
+    if (pruefung === "leer") {
       if (statusImDialog() === "benotet") {
         return "Bitte die Note eintragen, das Modul ist schon benotet.";
       }
       return "";
     }
-    // Eine Ziffer, danach optional Komma/Punkt und genau eine Ziffer.
-    if (!/^\d([.,]\d)?$/.test(text)) {
-      return "Bitte die Note mit höchstens einer Nachkommastelle eingeben, z. B. 1,7.";
-    }
-    const note = zuZahl(text);
-    if (note < 1 || note > 4) {
+    if (pruefung === "bereich") {
       return "Die Note muss zwischen 1,0 und 4,0 liegen.";
+    }
+    if (pruefung === "nachkomma") {
+      return "Bitte die Note mit höchstens einer Nachkommastelle eingeben, z. B. 1,7.";
     }
     return "";
   }
@@ -523,7 +552,7 @@
     // Semester), sonst wäre das Notenfeld unten nicht fokussierbar.
     semesterOffen.set(neuesModul.semester, true);
     // Altes Ergebnis und alte Fehler passen nicht mehr zur Modulliste.
-    fehlerliste.textContent = "";
+    fehlerZuruecksetzen();
     ergebnisZuruecksetzen();
     formularAufbauen();
 
@@ -543,7 +572,7 @@
     }
     // Wie beim Hinzufügen: zuerst Eingaben übernehmen, dann neu aufbauen.
     module = moduleEinsammeln().filter((m) => m.id !== modul.id);
-    fehlerliste.textContent = "";
+    fehlerZuruecksetzen();
     ergebnisZuruecksetzen();
     formularAufbauen();
 
@@ -557,7 +586,249 @@
     }
   }
 
-  // ---------- 4. Absenden ----------
+  // ---------- 4. Prüfen und Fehler anzeigen ----------
+
+  // Jeder Fehler ist ein Objekt { feldId, meldung, modul }:
+  // feldId: ID des Feldes, an dem die Meldung erscheint (null = nur Liste),
+  // meldung: Text wie in der 400-Tabelle im VERTRAG,
+  // modul: betroffenes Modul (dann steht in der Liste sein Name davor) oder null.
+  // So sehen Browser-Fehler und Server-Fehler gleich aus und werden von
+  // derselben Funktion fehlerAnzeigen() angezeigt.
+
+  // Prüft alle Eingaben vor dem Senden. Gibt die Liste der Fehler zurück,
+  // in der Reihenfolge, in der die Felder auf der Seite stehen.
+  function eingabenPruefen() {
+    const fehler = [];
+
+    if (module.length === 0) {
+      fehler.push({ feldId: "oc-text", meldung: "Bitte zuerst Studienverlauf einlesen oder Beispiel laden.", modul: null });
+    } else {
+      // Nach Semester sortiert, wie auf der Seite. sort() ändert das Array
+      // selbst, deshalb zuerst eine Kopie ([...module]).
+      const sortiert = [...module].sort((a, b) => a.semester - b.semester);
+      for (const modul of sortiert) {
+        const meldung = modulPruefen(modul);
+        if (meldung !== "") {
+          fehler.push({ feldId: "note-" + modul.id, meldung: meldung, modul: modul });
+        }
+      }
+
+      // Genau ein Kolloquium (VERTRAG Abschnitt 4).
+      const kolloquien = sortiert.filter((m) => m.kolloquium);
+      if (kolloquien.length === 0) {
+        fehler.push({ feldId: "btn-hinzu-neu", meldung: "Kolloquium fehlt", modul: null });
+      } else if (kolloquien.length > 1) {
+        fehler.push({ feldId: "note-" + kolloquien[0].id, meldung: "Es darf nur ein Kolloquium geben", modul: null });
+      }
+    }
+
+    const ziel = notenregel(zielFeld.value);
+    if (ziel === "leer") {
+      fehler.push({ feldId: "zielschnitt", meldung: "Zielschnitt fehlt", modul: null });
+    } else if (ziel === "bereich") {
+      fehler.push({ feldId: "zielschnitt", meldung: "Zielschnitt muss zwischen 1,0 und 4,0 liegen", modul: null });
+    } else if (ziel === "nachkomma") {
+      fehler.push({ feldId: "zielschnitt", meldung: "Zielschnitt darf nur eine Nachkommastelle haben", modul: null });
+    }
+
+    return fehler;
+  }
+
+  // Prüft das Notenfeld eines Moduls. Gibt die Meldung zurück oder "".
+  function modulPruefen(modul) {
+    const notenFeld = document.getElementById("note-" + modul.id);
+    // anerkannt / bestanden haben kein Notenfeld, da gibt es nichts zu prüfen.
+    if (!notenFeld) {
+      return "";
+    }
+    const pruefung = notenregel(notenFeld.value);
+    if (pruefung === "bereich") {
+      return "Note muss zwischen 1,0 und 4,0 liegen";
+    }
+    if (pruefung === "nachkomma") {
+      return "Note darf nur eine Nachkommastelle haben";
+    }
+    if (pruefung === "leer") {
+      if (modul.status === "benotet") {
+        return "Note fehlt";
+      }
+      // Fixiert ohne Note geht nur, wenn alle Teilleistungen fixiert sind
+      // (dann rechnet der Server die Modulnote aus den Teilnoten).
+      const checkbox = document.getElementById("fix-" + modul.id);
+      if (checkbox && checkbox.checked && !alleTeileFixiert(modul)) {
+        return "Zum Fixieren muss eine Note eingetragen sein";
+      }
+    }
+    return "";
+  }
+
+  // true, wenn das Modul Teilleistungen hat und alle fixiert sind.
+  function alleTeileFixiert(modul) {
+    return Array.isArray(modul.teilleistungen)
+      && modul.teilleistungen.length > 0
+      && modul.teilleistungen.every((teil) => teil.fixiert === true);
+  }
+
+  // Ordnet einen Eintrag aus der 400-Antwort einem Feld zu, z. B.
+  // "zielschnitt" -> #zielschnitt, "<id>.note" -> #note-<id>.
+  function serverFehlerZuordnen(eintrag) {
+    const feld = String(eintrag.feld);
+    const meldung = String(eintrag.meldung);
+    if (feld === "zielschnitt") {
+      return { feldId: "zielschnitt", meldung: meldung, modul: null };
+    }
+    // Ohne Punkt (z. B. "anfrage", "module") gehört der Fehler zu keinem Modul.
+    const punkt = feld.indexOf(".");
+    if (punkt === -1) {
+      return { feldId: null, meldung: meldung, modul: null };
+    }
+    // Vor dem ersten Punkt steht die Modul-ID, dahinter das Feld des Moduls.
+    const id = feld.slice(0, punkt);
+    const rest = feld.slice(punkt + 1);
+    // find gibt undefined zurück, wenn es die ID nicht gibt, dann null.
+    const modul = module.find((m) => m.id === id) || null;
+    let feldId = null;
+    if (rest === "note" || rest === "fixiert" || rest.startsWith("teilleistungen")) {
+      feldId = "note-" + id;
+    }
+    // name, cp, semester … haben kein Eingabefeld, also nur in die Liste.
+    return { feldId: feldId, meldung: meldung, modul: modul };
+  }
+
+  // Zeigt die Fehler oben in #fehlerliste (mit Link zum Feld) und am Feld
+  // selbst an. Danach springt der Fokus auf die Liste.
+  function fehlerAnzeigen(fehler) {
+    fehlerliste.textContent = "";
+    const titel = document.createElement("h3");
+    titel.className = "fehlerliste-titel";
+    titel.textContent = "Bitte korrigiere folgende Eingaben:";
+    const liste = document.createElement("ul");
+
+    for (const eintrag of fehler) {
+      let text = eintrag.meldung;
+      if (eintrag.modul) {
+        text = eintrag.modul.name + ": " + eintrag.meldung;
+      }
+      const li = document.createElement("li");
+      // Gibt es das Feld nicht (feldId null oder Element fehlt), nur Text.
+      let feld = null;
+      if (eintrag.feldId) {
+        feld = document.getElementById(eintrag.feldId);
+      }
+      if (feld) {
+        const link = document.createElement("a");
+        link.href = "#" + feld.id;
+        link.textContent = text;
+        link.addEventListener("click", (event) => {
+          // Nicht nur hinspringen, sondern Semester öffnen, fokussieren
+          // und die Browser-Meldung am Feld zeigen.
+          event.preventDefault();
+          zumFeld(feld);
+        });
+        li.appendChild(link);
+        feldMarkieren(feld, eintrag.meldung);
+      } else {
+        li.textContent = text;
+      }
+      liste.appendChild(li);
+    }
+
+    fehlerliste.append(titel, liste);
+    // tabindex="-1" in index.html: Die Liste kann den Fokus per JS bekommen.
+    // Die Seite scrollt hin, Screenreader lesen sie vor.
+    fehlerliste.focus();
+  }
+
+  // Markiert ein Feld als fehlerhaft: Meldung für den Browser, aria-invalid,
+  // sichtbare Meldung darunter, per aria-describedby mit dem Feld verbunden.
+  function feldMarkieren(feld, meldung) {
+    // Ein Feld zeigt nur eine Meldung, die erste. In der Liste stehen alle.
+    if (markierteFelder.includes(feld)) {
+      return;
+    }
+    markierteFelder.push(feld);
+
+    // Buttons mit type="button" prüft der Browser nicht (willValidate ist
+    // false), dort gibt es keine Browser-Meldung und kein aria-invalid.
+    if (feld.willValidate) {
+      feld.setCustomValidity(meldung);
+      feld.setAttribute("aria-invalid", "true");
+    }
+
+    const text = document.createElement("p");
+    text.className = "feld-fehler";
+    text.id = "fehler-" + feld.id;
+    text.textContent = meldung;
+    // In der Modulzeile und in der Zielbox ans Ende des Containers, damit
+    // die Meldung per CSS über die ganze Breite darunter steht. Sonst
+    // direkt hinter das Feld.
+    const container = feld.closest(".modulzeile, .zielbox-eingabe");
+    if (container) {
+      container.appendChild(text);
+    } else {
+      feld.after(text);
+    }
+
+    // Zusätzlich zu vorhandenen IDs (z. B. "zielschnitt-hinweis").
+    const vorher = feld.getAttribute("aria-describedby");
+    if (vorher) {
+      feld.setAttribute("aria-describedby", vorher + " " + text.id);
+    } else {
+      feld.setAttribute("aria-describedby", text.id);
+    }
+
+    semesterAufklappen(feld);
+  }
+
+  // Macht feldMarkieren() rückgängig, aria-describedby wieder wie vorher.
+  function feldFehlerEntfernen(feld) {
+    const fehlerId = "fehler-" + feld.id;
+    feld.setCustomValidity("");
+    feld.removeAttribute("aria-invalid");
+    const text = document.getElementById(fehlerId);
+    if (text) {
+      text.remove();
+    }
+    // Nur unsere Fehler-ID aus der Liste der IDs streichen.
+    const ids = (feld.getAttribute("aria-describedby") || "")
+      .split(" ")
+      .filter((id) => id !== "" && id !== fehlerId);
+    if (ids.length > 0) {
+      feld.setAttribute("aria-describedby", ids.join(" "));
+    } else {
+      feld.removeAttribute("aria-describedby");
+    }
+    markierteFelder = markierteFelder.filter((f) => f !== feld);
+  }
+
+  // Leert die Fehlerliste und entfernt alle Feldfehler.
+  function fehlerZuruecksetzen() {
+    fehlerliste.textContent = "";
+    // Kopie, weil feldFehlerEntfernen() die Liste beim Durchlaufen verkleinert.
+    for (const feld of [...markierteFelder]) {
+      feldFehlerEntfernen(feld);
+    }
+  }
+
+  // Klappt das Semester auf, in dem das Feld steht (falls es zu ist).
+  // details.open = true löst das Ereignis "toggle" aus. Dessen Listener aus
+  // formularAufbauen() schreibt den Zustand in semesterOffen.
+  function semesterAufklappen(feld) {
+    const details = feld.closest("details.semester");
+    if (details && !details.open) {
+      details.open = true;
+    }
+  }
+
+  // Klick auf einen Link in der Fehlerliste.
+  function zumFeld(feld) {
+    semesterAufklappen(feld);
+    feld.focus();
+    // Zeigt die Meldung aus setCustomValidity() als Browser-Popup am Feld.
+    feld.reportValidity();
+  }
+
+  // ---------- 5. Absenden ----------
 
   // Sammelt die Eingaben ein. Jedes Modul wird kopiert ({ ...modul }), nur
   // "note" und "fixiert" werden aus dem Formular übernommen.
@@ -578,8 +849,15 @@
 
   async function absenden(event) {
     event.preventDefault();
-    fehlerliste.textContent = "";
+    fehlerZuruecksetzen();
     ergebnisZuruecksetzen();
+
+    // Erst im Browser prüfen. Bei Fehlern wird nichts gesendet.
+    const browserFehler = eingabenPruefen();
+    if (browserFehler.length > 0) {
+      fehlerAnzeigen(browserFehler);
+      return;
+    }
 
     const anfrage = {
       zielschnitt: zuZahl(zielFeld.value),
@@ -615,13 +893,17 @@
     if (antwort.status === 200) {
       zeigeRohergebnis(daten);
     } else {
-      // 400: alle Meldungen als Liste. Die Zuordnung zum Feld kommt später.
+      // 400: jeden Eintrag einem Feld zuordnen und wie die Browser-Fehler zeigen.
       const fehlerListe = Array.isArray(daten.fehler) ? daten.fehler : [];
-      zeigeFehler(fehlerListe.map((f) => f.meldung));
+      if (fehlerListe.length === 0) {
+        zeigeFehler(["Server-Fehler (Status 400)"]);
+        return;
+      }
+      fehlerAnzeigen(fehlerListe.map(serverFehlerZuordnen));
     }
   }
 
-  // ---------- 5. Antwort anzeigen ----------
+  // ---------- 6. Antwort anzeigen ----------
 
   // Vorläufig: zeigt die Antwort roh als JSON. Die richtige Ergebnisansicht
   // kommt später in ergebnis.js.
@@ -638,6 +920,26 @@
 
   btnBeispiel.addEventListener("click", beispielLaden);
   formular.addEventListener("submit", absenden);
+
+  // Ändert man ein markiertes Feld, verschwindet sein Feldfehler sofort.
+  // Ein Listener für die ganze Seite reicht, weil "input" nach oben aufsteigt
+  // (auch #oc-text, das außerhalb des Formulars steht). Die Liste oben bleibt.
+  document.addEventListener("input", (event) => {
+    if (markierteFelder.includes(event.target)) {
+      feldFehlerEntfernen(event.target);
+    }
+    // Haken "fixiert" entfernt (Checkboxen lösen auch "input" aus): Der
+    // Fehler "Zum Fixieren …" am Notenfeld desselben Moduls passt nicht mehr.
+    // validationMessage ist der Text aus setCustomValidity().
+    const ziel = event.target;
+    if (ziel.type === "checkbox" && ziel.id.startsWith("fix-") && !ziel.checked) {
+      const notenFeld = document.getElementById("note-" + ziel.id.slice(4));
+      if (notenFeld && markierteFelder.includes(notenFeld)
+        && notenFeld.validationMessage === "Zum Fixieren muss eine Note eingetragen sein") {
+        feldFehlerEntfernen(notenFeld);
+      }
+    }
+  });
 
   // Dialog: Absenden, Abbrechen (ohne Prüfung), Meldungen zurücksetzen,
   // sobald man das Feld ändert.

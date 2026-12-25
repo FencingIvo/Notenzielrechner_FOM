@@ -293,6 +293,55 @@ textarea {
   padding-left: 20px;
 }
 
+/* Fokus bekommt die Liste nur per JavaScript (tabindex="-1"), der rote
+   Rahmen zeigt schon, wo sie ist. Deshalb kein Fokusrahmen. */
+#fehlerliste:focus {
+  outline: none;
+}
+
+.fehlerliste-titel {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+#fehlerliste a {
+  color: var(--fehler);
+  font-weight: 600;
+}
+
+/* Fehlerhaftes Feld: roter Rahmen. Die ID vorne (#semester-liste) ist
+   nötig, damit die Regel stärker ist als der orange Rahmen bei "fixiert". */
+#semester-liste .notenfeld[aria-invalid="true"],
+#zielschnitt[aria-invalid="true"],
+#oc-text[aria-invalid="true"] {
+  border-color: var(--fehler);
+}
+
+/* Meldung direkt unter dem Feld */
+.feld-fehler {
+  margin: 6px 0 0;
+  color: var(--fehler);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* In der Modulzeile über die ganze Breite unter der Zeile */
+.modulzeile .feld-fehler {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+/* Zielschnitt: Meldung in eine eigene Zeile unter Feld und Button */
+.zielbox-eingabe:has(.feld-fehler) {
+  flex-wrap: wrap;
+}
+
+.zielbox-eingabe .feld-fehler {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
 /* Semester: fieldset ohne Browser-Rahmen */
 #semester-liste fieldset {
   min-width: 0; /* sonst wird ein fieldset nie schmaler als sein Inhalt */
