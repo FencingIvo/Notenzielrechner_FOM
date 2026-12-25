@@ -52,7 +52,8 @@
         <p class="erklaerung">Prüfe die erkannten Noten, korrigiere sie bei Bedarf und trage dein Notenziel ein. Für offene Module ohne Note rechnet der Notenziel-Rechner aus, welche Note du brauchst. Kennst du eine Note schon, trag sie ein: Sie wird dann fixiert, also fest eingerechnet.</p>
 
         <form id="modulformular" novalidate>
-          <div id="fehlerliste" aria-live="polite"></div>
+          <!-- Fehlerliste, wird von formular.js gefüllt. tabindex="-1", damit der Fokus nach dem Prüfen per JS hierher springen kann -->
+          <div id="fehlerliste" aria-live="polite" tabindex="-1"></div>
           <div id="semester-liste"></div>
 
           <div class="zielbox">
