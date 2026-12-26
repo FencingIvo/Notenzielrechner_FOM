@@ -906,6 +906,9 @@
 
     if (antwort.status === 200) {
       zeigeRohergebnis(daten);
+      // Diagramm neu zeichnen (diagramm.js). Die Anfrage muss mit, weil Ziel und
+      // Modulstatus nicht in der Antwort stehen.
+      window.diagrammZeichnen(daten, anfrage);
     } else {
       // 400: jeden Eintrag einem Feld zuordnen und wie die Browser-Fehler zeigen.
       const fehlerListe = Array.isArray(daten.fehler) ? daten.fehler : [];

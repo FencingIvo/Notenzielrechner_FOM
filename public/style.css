@@ -649,6 +649,54 @@ textarea {
   font-size: 14px;
 }
 
+/* ---------- Diagramm ---------- */
+#diagramm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  margin-top: 20px;
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+#diagramm:empty { display: none; }
+#diagramm svg { display: block; width: 100%; height: auto; }
+.d-titel { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+
+#diagramm text { fill: var(--muted); font-size: 15px; }
+#diagramm .d-wert { fill: var(--text); font-weight: 700; }
+#diagramm .d-zieltext { fill: var(--text); font-weight: 600; }
+
+.d-raster { stroke: var(--line); }
+.d-benotet { fill: var(--primary); }
+.d-offen { fill: var(--primary-tint); stroke: var(--primary); stroke-width: 1.5; }
+.d-ziel { stroke: var(--ziel); stroke-width: 2; stroke-dasharray: 6 4; }
+.d-zielstreifen { fill: var(--ziel); opacity: 0.2; }
+
+#diagramm figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px 20px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.d-legende::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+.d-legende-benotet::before { background: var(--primary); }
+.d-legende-offen::before { border: 1.5px solid var(--primary); background: var(--primary-tint); }
+.d-legende-ziel::before { height: 0; border-top: 2px dashed var(--ziel); border-radius: 0; vertical-align: 4px; }
+
 /* ---------- Footer ---------- */
 .seitenfuss {
   padding-block: 20px;
@@ -687,6 +735,12 @@ textarea {
 
   .fix {
     grid-column: 1 / -1;
+  }
+
+  /* Die beiden Diagramme untereinander */
+  #diagramm {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 14px;
   }
 
   /* "Entfernen" bekommt eine eigene Zeile, links ausgerichtet */
