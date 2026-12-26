@@ -109,6 +109,13 @@
   // antwort: Antwort 200 vom Server. anfrage: das, was gesendet wurde.
   // Die Anfrage wird gebraucht, weil Ziel und Status nicht in der Antwort stehen.
   function diagrammZeichnen(antwort, anfrage) {
+    // Ohne Endnote (z. B. alles anerkannt) gibt es nichts zu zeichnen. Leeren,
+    // damit nicht das Diagramm der letzten Berechnung stehen bleibt.
+    if (antwort.prognose === null) {
+      container.replaceChildren();
+      return;
+    }
+
     const ziel = anfrage.zielschnitt;
     const offene = anfrage.module.filter((modul) => modul.status === "offen");
 
