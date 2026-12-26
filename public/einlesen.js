@@ -74,15 +74,18 @@ function ocTextEinlesen(text, regel) {
     }
 
     // "nicht bestanden" und eine 5,0 zählen laut Vertrag als offen.
+    // Steht bei "anerkannt" oder "bestanden" eine Note dabei, zählt sie, das
+    // Modul ist dann ganz normal benotet.
+    const hatNote = fertig.note !== null && fertig.note <= regel.notenMax;
     let status = "offen";
     let note = null;
-    if (fertig.statusText === "anerkannt") {
+    if (hatNote && fertig.statusText !== "nicht bestanden") {
+      status = "benotet";
+      note = fertig.note;
+    } else if (fertig.statusText === "anerkannt") {
       status = "anerkannt";
     } else if (fertig.statusText === "bestanden") {
       status = "bestanden";
-    } else if (fertig.statusText === null && fertig.note !== null && fertig.note <= regel.notenMax) {
-      status = "benotet";
-      note = fertig.note;
     }
 
     // Module wie "Thesis / Kolloquium" stehen im OC als ein Block und werden
