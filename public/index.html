@@ -70,11 +70,17 @@
       </div>
     </section>
 
-    <!-- Schritt 3: bleibt versteckt, bis ein Ergebnis da ist -->
+    <!-- Schritt 3: bleibt versteckt, bis ein Ergebnis da ist. Die leeren
+         Container füllen ergebnis.js (Kopf, Semester) und diagramm.js -->
     <section id="ergebnis" class="inhalt ergebnis" aria-labelledby="h-ergebnis" hidden>
       <p class="schritt schritt-3">Schritt 3</p>
       <h2 id="h-ergebnis" tabindex="-1">Ergebnis</h2>
+      <div id="ergebnis-kopf"></div>
       <figure id="diagramm"></figure>
+      <!-- Scrollt waagerecht (style.css). tabindex="0", damit man ihn mit der
+           Tastatur fokussieren und mit den Pfeiltasten scrollen kann. Ein
+           fokussierbarer Bereich braucht Rolle und Namen für Screenreader -->
+      <div id="ergebnis-semester" tabindex="0" role="region" aria-label="Module pro Semester"></div>
     </section>
   </main>
 
