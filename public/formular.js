@@ -1,7 +1,8 @@
 /**
  * formular.js: Logik des Eingabeformulars.
  * Lädt das Beispiel per fetch, baut das Formular aus der Modulliste,
- * Module hinzufügen/löschen, Noten fixieren, Zielschnitt,
+ * Module hinzufügen/löschen, Noten fixieren, Teilleistungen offener
+ * Module (Gewicht, Teilnote, alle zusammen fixieren), Zielschnitt,
  * Semester ein- und ausklappen (details/summary).
  * Prüft die Eingaben im Browser (Constraint Validation API, Fehler am Feld
  * per aria-describedby/aria-invalid) und schickt die Daten per
@@ -36,7 +37,8 @@
   const btnAbbrechen = document.getElementById("btn-dialog-abbrechen");
 
   // Die geladenen Module im Format aus VERTRAG.md. Beim Absenden werden
-  // daraus nur "note" und "fixiert" neu gesetzt, alles andere bleibt gleich.
+  // daraus nur "note", "fixiert" und bei offenen Modulen die
+  // "teilleistungen" neu gesetzt, alles andere bleibt gleich.
   let module = [];
 
   // Anteil des Kolloquiums an der Endnote aus data/regel.json (z. B. 0.1).
@@ -103,6 +105,37 @@
       return "nachkomma";
     }
     return "";
+  }
+
+  // Die Regel für das Feld "Gewicht" (in Prozent), wie im Server. Gibt
+  // zurück, was nicht stimmt: "leer", "bereich" (keine Zahl, nicht über 0
+  // oder über 100) oder "" (in Ordnung). Ob "leer" ein Fehler ist, hängt am
+  // Haken "Teilnoten fixieren", das prüft teilleistungenPruefen().
+  function gewichtregel(text) {
+    const bereinigt = text.replace(/\s/g, "");
+    if (bereinigt === "") {
+      return "leer";
+    }
+    // Wie bei notenregel(): Sonst würde z. B. "50abc" durch parseFloat
+    // stillschweigend zu 50. Auch "-5" passt nicht und ist "bereich".
+    if (!/^\d+([.,]\d+)?$/.test(bereinigt)) {
+      return "bereich";
+    }
+    const prozent = zuZahl(bereinigt);
+    if (prozent <= 0 || prozent > 100) {
+      return "bereich";
+    }
+    return "";
+  }
+
+  // Wandelt das Feld "Gewicht" in das Gewicht aus dem VERTRAG um:
+  // "50" -> 0.5, "7" -> 0.07, leer -> null.
+  function gewichtAusProzent(text) {
+    const prozent = zuZahl(text);
+    if (prozent === null) {
+      return null;
+    }
+    return prozent / 100;
   }
 
   // Blendet #ergebnis wieder aus und entfernt das alte Rohergebnis,
@@ -356,6 +389,9 @@
     info.append(cp);
     zeile.append(info, notenFeld);
 
+    // Bereich "Teilleistungen", falls das Modul einen bekommt (siehe unten).
+    let bereich = null;
+
     // Nur offene Module bekommen die Checkbox "fixiert".
     if (modul.status === "offen") {
       const checkbox = document.createElement("input");
@@ -390,10 +426,164 @@
         }
         warLeer = istLeer;
       });
+
+      // Offene Module mit Teilleistungen bekommen den Bereich
+      // "Teilleistungen". Benotete Module nicht, ihre Teilleistungen
+      // werden unverändert mitgeschickt.
+      if (Array.isArray(modul.teilleistungen) && modul.teilleistungen.length > 0) {
+        bereich = teilleistungenBereich(modul);
+        // Die einzige Checkbox im Bereich: "Teilnoten fixieren".
+        const teilFix = bereich.querySelector('input[type="checkbox"]');
+
+        // Haken gesetzt: Die Modulnote rechnet der Server aus Gewicht und
+        // Teilnote. Deshalb Notenfeld leer und gesperrt, "fixiert" angehakt
+        // und gesperrt. Haken weg: beides wieder frei, Notenfeld leer,
+        // "fixiert" nicht angehakt. Steht hier, weil nur modulZeile()
+        // Notenfeld, Checkbox und warLeer kennt.
+        const modulfelderAnpassen = () => {
+          notenFeld.value = "";
+          notenFeld.disabled = teilFix.checked;
+          checkbox.checked = teilFix.checked;
+          checkbox.disabled = teilFix.checked;
+          // Das Notenfeld ist jetzt leer. Ohne diese Zeile würde die nächste
+          // eingetippte Note "fixiert" nicht automatisch anhaken.
+          warLeer = true;
+          // Ein alter Fehler am Notenfeld passt nicht mehr zum leeren Feld.
+          if (markierteFelder.includes(notenFeld)) {
+            feldFehlerEntfernen(notenFeld);
+          }
+        };
+        // Nach einem Neuaufbau (hinzufügen, löschen) kann der Haken schon
+        // gesetzt sein, dann gleich sperren.
+        if (teilFix.checked) {
+          modulfelderAnpassen();
+        }
+        teilFix.addEventListener("change", modulfelderAnpassen);
+      }
     }
 
     zeile.append(entfernenButton(modul));
+    // Der Bereich kommt nach "Entfernen" und steht per CSS über die ganze
+    // Breite unter der Zeile. So stimmt auch die Tab-Reihenfolge.
+    if (bereich) {
+      zeile.append(bereich);
+    }
     return zeile;
+  }
+
+  // Baut den Bereich "Teilleistungen" eines offenen Moduls: ein fieldset mit
+  // einer Zeile pro Teilleistung und am Ende der Checkbox "Teilnoten
+  // fixieren". Sie gilt für alle Teilleistungen zusammen, weil der VERTRAG
+  // "alle oder keine" verlangt. Was der Haken mit dem Notenfeld und
+  // "fixiert" macht, steht in modulZeile().
+  function teilleistungenBereich(modul) {
+    const bereich = document.createElement("fieldset");
+    bereich.className = "tl-bereich";
+    const legende = document.createElement("legend");
+    legende.id = "tl-legende-" + modul.id;
+    legende.textContent = "Teilleistungen";
+    // Name der Gruppe: "Teilleistungen" und der Modulname (das Label des
+    // Notenfelds, ID "name-<id>"), wie bei der Checkbox "fixiert".
+    bereich.setAttribute("aria-labelledby", legende.id + " name-" + modul.id);
+    bereich.appendChild(legende);
+
+    // n ist die Position ab 0, wie in den Feldnamen im VERTRAG.
+    modul.teilleistungen.forEach((teil, n) => {
+      bereich.appendChild(teilleistungZeile(modul, teil, n));
+    });
+
+    const teilFix = document.createElement("input");
+    teilFix.type = "checkbox";
+    teilFix.id = "tl-fix-" + modul.id;
+    // Angehakt, wenn in den Daten alle Teilleistungen fixiert sind.
+    teilFix.checked = alleTeileFixiert(modul);
+
+    const fixLabel = document.createElement("label");
+    fixLabel.id = "tl-fixlabel-" + modul.id;
+    fixLabel.htmlFor = teilFix.id;
+    fixLabel.textContent = "Teilnoten fixieren";
+    // Wie bei "fixiert": Der Screenreader hört auch den Modulnamen.
+    teilFix.setAttribute("aria-labelledby", fixLabel.id + " name-" + modul.id);
+
+    // Kurzer Hinweis darunter, wird beim Fokus auf der Checkbox mit vorgelesen.
+    const hinweis = document.createElement("p");
+    hinweis.className = "hinweis";
+    hinweis.id = "tl-hinweis-" + modul.id;
+    hinweis.textContent = "Die Modulnote wird dann aus Gewicht und Teilnote berechnet.";
+    teilFix.setAttribute("aria-describedby", hinweis.id);
+
+    // Wrapper nur fürs Aussehen: Checkbox und Label nebeneinander.
+    const fix = document.createElement("div");
+    fix.className = "tl-fix";
+    fix.append(teilFix, fixLabel);
+    bereich.append(fix, hinweis);
+    return bereich;
+  }
+
+  // Eine Zeile im Bereich "Teilleistungen": Art, Gewicht in % und Teilnote.
+  // Sichtbar steht nur "Gewicht" bzw. "Teilnote". Per aria-labelledby hört
+  // der Screenreader dazu die Art, z. B. "Klausur Gewicht %".
+  function teilleistungZeile(modul, teil, n) {
+    // Gemeinsames Ende der IDs dieser Teilleistung, z. B. "<id>-0".
+    const endung = modul.id + "-" + n;
+    const zeile = document.createElement("div");
+    zeile.className = "tl-zeile";
+
+    const art = document.createElement("span");
+    art.className = "tl-art";
+    art.id = "tl-art-" + endung;
+    art.textContent = teil.art;
+
+    // Gewicht im Formular in Prozent: 0.5 -> "50", null -> leer. Erst
+    // × 10000 und runden, dann / 100: Das entfernt Rundungsfehler
+    // (0.07 × 100 ergibt 7.000000000000001) und lässt höchstens zwei
+    // Nachkommastellen stehen.
+    const gewichtFeld = teilleistungFeld("tl-gewicht-" + endung);
+    if (teil.gewicht !== null) {
+      const prozent = Math.round(teil.gewicht * 10000) / 100;
+      gewichtFeld.value = String(prozent).replace(".", ",");
+    }
+    const gewichtLabel = document.createElement("label");
+    gewichtLabel.id = "tl-gewichtlabel-" + endung;
+    gewichtLabel.htmlFor = gewichtFeld.id;
+    gewichtLabel.textContent = "Gewicht";
+    const prozentZeichen = document.createElement("span");
+    prozentZeichen.id = "tl-prozent-" + endung;
+    prozentZeichen.textContent = "%";
+    gewichtFeld.setAttribute("aria-labelledby", art.id + " " + gewichtLabel.id + " " + prozentZeichen.id);
+
+    // Teilnote mit Komma wie das Notenfeld: 2 -> "2,0", null -> leer.
+    const teilnoteFeld = teilleistungFeld("tl-note-" + endung);
+    if (teil.note !== null) {
+      teilnoteFeld.value = mitKomma(teil.note);
+    }
+    const teilnoteLabel = document.createElement("label");
+    teilnoteLabel.id = "tl-notelabel-" + endung;
+    teilnoteLabel.htmlFor = teilnoteFeld.id;
+    teilnoteLabel.textContent = "Teilnote";
+    teilnoteFeld.setAttribute("aria-labelledby", art.id + " " + teilnoteLabel.id);
+
+    // Wrapper nur fürs Aussehen: Label, Feld (und "%") nebeneinander.
+    const gewicht = document.createElement("div");
+    gewicht.className = "tl-feld";
+    gewicht.append(gewichtLabel, gewichtFeld, prozentZeichen);
+    const teilnote = document.createElement("div");
+    teilnote.className = "tl-feld";
+    teilnote.append(teilnoteLabel, teilnoteFeld);
+
+    zeile.append(art, gewicht, teilnote);
+    return zeile;
+  }
+
+  // Leeres Textfeld für Gewicht oder Teilnote, eingestellt wie das Notenfeld.
+  function teilleistungFeld(id) {
+    const feld = document.createElement("input");
+    feld.type = "text";
+    feld.className = "tl-eingabe";
+    feld.id = id;
+    feld.inputMode = "decimal";
+    feld.autocomplete = "off";
+    return feld;
   }
 
   // Schild "Kolloquium" unter dem Modulnamen, daneben der Anteil an der
@@ -595,6 +785,8 @@
   // feldId: ID des Feldes, an dem die Meldung erscheint (null = nur Liste),
   // meldung: Text wie in der 400-Tabelle im VERTRAG,
   // modul: betroffenes Modul (dann steht in der Liste sein Name davor) oder null.
+  // Bei einer Teilleistung zusätzlich art: ihre Art, steht in der Liste
+  // hinter dem Modulnamen, z. B. "IT-Infrastruktur, Klausur: Teilnote fehlt".
   // So sehen Browser-Fehler und Server-Fehler gleich aus und werden von
   // derselben Funktion fehlerAnzeigen() angezeigt.
 
@@ -614,6 +806,9 @@
         if (meldung !== "") {
           fehler.push({ feldId: "note-" + modul.id, meldung: meldung, modul: modul });
         }
+        // Danach die Felder im Bereich "Teilleistungen", die stehen auf der
+        // Seite unter der Modulzeile. "..." hängt die Einträge einzeln an.
+        fehler.push(...teilleistungenPruefen(modul));
       }
 
       // Genau ein Kolloquium (VERTRAG Abschnitt 4).
@@ -656,24 +851,80 @@
         return "Note fehlt";
       }
       // Fixiert ohne Note geht nur, wenn alle Teilleistungen fixiert sind
-      // (dann rechnet der Server die Modulnote aus den Teilnoten).
+      // (dann rechnet der Server die Modulnote aus den Teilnoten). Dafür
+      // zählt der Haken "Teilnoten fixieren" im Formular, nicht die alten
+      // Daten in module.
       const checkbox = document.getElementById("fix-" + modul.id);
-      if (checkbox && checkbox.checked && !alleTeileFixiert(modul)) {
+      const teilFix = document.getElementById("tl-fix-" + modul.id);
+      const teileFixiert = teilFix !== null && teilFix.checked;
+      if (checkbox && checkbox.checked && !teileFixiert) {
         return "Zum Fixieren muss eine Note eingetragen sein";
       }
     }
     return "";
   }
 
-  // true, wenn das Modul Teilleistungen hat und alle fixiert sind.
+  // true, wenn das Modul Teilleistungen hat und in den Daten alle fixiert
+  // sind. Setzt beim Aufbau den Haken "Teilnoten fixieren".
   function alleTeileFixiert(modul) {
     return Array.isArray(modul.teilleistungen)
       && modul.teilleistungen.length > 0
       && modul.teilleistungen.every((teil) => teil.fixiert === true);
   }
 
+  // Prüft den Bereich "Teilleistungen" eines Moduls mit denselben Regeln und
+  // Meldungen wie der Server (400-Tabelle im VERTRAG). Gelesen wird das
+  // Formular. Gibt eine Liste von Fehlern zurück, leer, wenn alles stimmt
+  // oder das Modul keinen Bereich hat.
+  function teilleistungenPruefen(modul) {
+    const fehler = [];
+    const teilFix = document.getElementById("tl-fix-" + modul.id);
+    // Nur offene Module mit Teilleistungen haben den Bereich.
+    if (!teilFix) {
+      return fehler;
+    }
+    let prozentSumme = 0;
+    let gewichteGueltig = true;
+
+    for (let n = 0; n < modul.teilleistungen.length; n++) {
+      const art = modul.teilleistungen[n].art;
+      const gewichtFeld = document.getElementById("tl-gewicht-" + modul.id + "-" + n);
+      const teilnoteFeld = document.getElementById("tl-note-" + modul.id + "-" + n);
+
+      const gewicht = gewichtregel(gewichtFeld.value);
+      if (gewicht === "") {
+        // In ganzen Prozent zusammenzählen wie der Server, aus dem Gewicht,
+        // das auch gesendet wird. 0.7 + 0.2 + 0.1 ist in JavaScript nicht genau 1.
+        prozentSumme = prozentSumme + Math.round(gewichtAusProzent(gewichtFeld.value) * 100);
+      } else {
+        // Leer oder ungültig: Die Summe wird dann nicht geprüft (wie im Server).
+        gewichteGueltig = false;
+        if (gewicht === "bereich") {
+          fehler.push({ feldId: gewichtFeld.id, meldung: "Gewicht muss über 0 % und höchstens 100 % sein", modul: modul, art: art });
+        } else if (teilFix.checked) {
+          fehler.push({ feldId: gewichtFeld.id, meldung: "Gewicht fehlt", modul: modul, art: art });
+        }
+      }
+
+      const teilnote = notenregel(teilnoteFeld.value);
+      if (teilnote === "bereich" || teilnote === "nachkomma") {
+        fehler.push({ feldId: teilnoteFeld.id, meldung: "Teilnote muss zwischen 1,0 und 4,0 liegen, mit einer Nachkommastelle", modul: modul, art: art });
+      } else if (teilnote === "leer" && teilFix.checked) {
+        fehler.push({ feldId: teilnoteFeld.id, meldung: "Teilnote fehlt", modul: modul, art: art });
+      }
+    }
+
+    // Summe nur mit Haken und nur, wenn jedes Gewicht gültig ist. Die Meldung
+    // steht am ersten Gewichtsfeld, in der Liste nur mit dem Modulnamen.
+    if (teilFix.checked && gewichteGueltig && prozentSumme !== 100) {
+      fehler.push({ feldId: "tl-gewicht-" + modul.id + "-0", meldung: "Gewichte müssen zusammen 100 % ergeben", modul: modul });
+    }
+    return fehler;
+  }
+
   // Ordnet einen Eintrag aus der 400-Antwort einem Feld zu, z. B.
-  // "zielschnitt" -> #zielschnitt, "<id>.note" -> #note-<id>.
+  // "zielschnitt" -> #zielschnitt, "<id>.note" -> #note-<id>,
+  // "<id>.teilleistungen.0.gewicht" -> #tl-gewicht-<id>-0.
   function serverFehlerZuordnen(eintrag) {
     const feld = String(eintrag.feld);
     const meldung = String(eintrag.meldung);
@@ -691,11 +942,34 @@
     // find gibt undefined zurück, wenn es die ID nicht gibt, dann null.
     const modul = module.find((m) => m.id === id) || null;
     let feldId = null;
-    if (rest === "note" || rest === "fixiert" || rest.startsWith("teilleistungen")) {
+    let art = null;
+    if (rest === "note" || rest === "fixiert") {
       feldId = "note-" + id;
+    } else if (rest === "teilleistungen") {
+      // Betrifft alle Teilleistungen zusammen (z. B. die Summe der
+      // Gewichte): erstes Gewichtsfeld des Moduls.
+      feldId = "tl-gewicht-" + id + "-0";
+    } else if (rest.startsWith("teilleistungen.")) {
+      // "teilleistungen.<n>.<feld>": n ist die Position ab 0,
+      // feld ist "gewicht", "note" oder "art".
+      const stuecke = rest.split(".");
+      const n = Number(stuecke[1]);
+      const unterfeld = stuecke[2];
+      if (unterfeld === "gewicht") {
+        feldId = "tl-gewicht-" + id + "-" + n;
+      } else if (unterfeld === "note") {
+        feldId = "tl-note-" + id + "-" + n;
+      }
+      // "art" hat kein Eingabefeld, steht also nur in der Liste. Die Art für
+      // die Liste kommt aus den Moduldaten.
+      if (modul && Array.isArray(modul.teilleistungen) && modul.teilleistungen[n]) {
+        art = modul.teilleistungen[n].art;
+      }
     }
     // name, cp, semester … haben kein Eingabefeld, also nur in die Liste.
-    return { feldId: feldId, meldung: meldung, modul: modul };
+    // Gibt es das Feld nicht (z. B. benotetes Modul ohne Bereich
+    // "Teilleistungen"), zeigt fehlerAnzeigen() den Fehler auch nur in der Liste.
+    return { feldId: feldId, meldung: meldung, modul: modul, art: art };
   }
 
   // Zeigt die Fehler oben in #fehlerliste (mit Link zum Feld) und am Feld
@@ -709,7 +983,9 @@
 
     for (const eintrag of fehler) {
       let text = eintrag.meldung;
-      if (eintrag.modul) {
+      if (eintrag.modul && eintrag.art) {
+        text = eintrag.modul.name + ", " + eintrag.art + ": " + eintrag.meldung;
+      } else if (eintrag.modul) {
         text = eintrag.modul.name + ": " + eintrag.meldung;
       }
       const li = document.createElement("li");
@@ -773,12 +1049,20 @@
     if (zusatz) {
       text.textContent = meldung + ". " + zusatz;
     }
-    // In der Modulzeile und in der Zielbox ans Ende des Containers, damit
-    // die Meldung per CSS über die ganze Breite darunter steht. Sonst
-    // direkt hinter das Feld.
-    const container = feld.closest(".modulzeile, .zielbox-eingabe");
+    // In der Teilleistungszeile, der Modulzeile und der Zielbox ans Ende des
+    // Containers, damit die Meldung per CSS über die ganze Breite darunter
+    // steht. closest() nimmt den nächsten passenden Vorfahren, bei Gewicht
+    // und Teilnote also die Teilleistungszeile. Sonst direkt hinter das Feld.
+    const container = feld.closest(".tl-zeile, .modulzeile, .zielbox-eingabe");
     if (container) {
-      container.appendChild(text);
+      // Hat die Modulzeile einen Bereich "Teilleistungen", kommt die Meldung
+      // des Notenfelds davor, also direkt unter die Zeile des Moduls.
+      const bereich = container.querySelector(".tl-bereich");
+      if (bereich) {
+        bereich.before(text);
+      } else {
+        container.appendChild(text);
+      }
     } else {
       feld.after(text);
     }
@@ -845,17 +1129,44 @@
   // ---------- 5. Absenden ----------
 
   // Sammelt die Eingaben ein. Jedes Modul wird kopiert ({ ...modul }), nur
-  // "note" und "fixiert" werden aus dem Formular übernommen.
+  // "note" und "fixiert" werden aus dem Formular übernommen, bei Modulen mit
+  // Bereich "Teilleistungen" auch die Teilleistungen (als neue Kopie).
+  // Die Objekte in module selbst bleiben unverändert.
   function moduleEinsammeln() {
     return module.map((modul) => {
       const notenFeld = document.getElementById("note-" + modul.id);
       const checkbox = document.getElementById("fix-" + modul.id);
+      const teilFix = document.getElementById("tl-fix-" + modul.id);
       const kopie = { ...modul };
       if (notenFeld) {
         kopie.note = zuZahl(notenFeld.value);
       }
       if (checkbox) {
         kopie.fixiert = checkbox.checked;
+      }
+      // Nur offene Module mit Teilleistungen haben den Bereich. Bei allen
+      // anderen werden die Teilleistungen unverändert mitgeschickt.
+      if (teilFix) {
+        // { ...modul } kopiert nur die oberste Ebene, kopie.teilleistungen
+        // wäre noch das alte Array. map() baut ein neues Array mit neuen
+        // Objekten, genau mit den vier Feldern aus VERTRAG Abschnitt 1.
+        kopie.teilleistungen = modul.teilleistungen.map((teil, n) => {
+          const gewichtFeld = document.getElementById("tl-gewicht-" + modul.id + "-" + n);
+          const teilnoteFeld = document.getElementById("tl-note-" + modul.id + "-" + n);
+          return {
+            art: teil.art,
+            gewicht: gewichtAusProzent(gewichtFeld.value),
+            note: zuZahl(teilnoteFeld.value),
+            // Bei allen gleich, der VERTRAG verlangt "alle oder keine".
+            fixiert: teilFix.checked
+          };
+        });
+        // Mit Haken rechnet der Server die Modulnote aus den Teilnoten:
+        // note des Moduls null, fixiert true (wie im Beispiel im VERTRAG).
+        if (teilFix.checked) {
+          kopie.note = null;
+          kopie.fixiert = true;
+        }
       }
       return kopie;
     });
@@ -954,6 +1265,19 @@
       if (notenFeld && markierteFelder.includes(notenFeld)
         && notenFeld.validationMessage === "Zum Fixieren muss eine Note eingetragen sein") {
         feldFehlerEntfernen(notenFeld);
+      }
+    }
+    // Haken "Teilnoten fixieren" entfernt: Ohne Haken braucht keine
+    // Teilleistung Gewicht und Teilnote, und die Summe wird nicht geprüft.
+    // Diese Feldfehler im Bereich verschwinden. "Gewicht muss über 0 % …"
+    // und "Teilnote muss zwischen …" gelten auch ohne Haken und bleiben.
+    if (ziel.type === "checkbox" && ziel.id.startsWith("tl-fix-") && !ziel.checked) {
+      const nurMitHaken = ["Gewicht fehlt", "Teilnote fehlt", "Gewichte müssen zusammen 100 % ergeben"];
+      const felder = ziel.closest(".tl-bereich").querySelectorAll(".tl-eingabe");
+      for (const feld of felder) {
+        if (markierteFelder.includes(feld) && nurMitHaken.includes(feld.validationMessage)) {
+          feldFehlerEntfernen(feld);
+        }
       }
     }
   });

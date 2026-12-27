@@ -551,6 +551,91 @@ textarea {
   color: var(--muted);
 }
 
+/* ---------- Teilleistungen ---------- */
+/* Bereich unter der Modulzeile: über die ganze Breite des Grids,
+   eingerückt und etwas kleiner. Die ID vorne ist nötig, damit die Regel
+   stärker ist als "#semester-liste fieldset" (Semester, ohne Abstand). */
+#semester-liste .tl-bereich {
+  grid-column: 1 / -1;
+  margin-left: 24px;
+  font-size: 15px;
+}
+
+/* Überschrift "Teilleistungen": klein und grau */
+.tl-bereich legend {
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Eine Teilleistung: Art, Gewicht und Teilnote nebeneinander.
+   Wird es zu eng, rutschen die Felder in die nächste Zeile. */
+.tl-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-block: 4px;
+}
+
+/* Feste Breite, damit die Felder aller Teilleistungen untereinander
+   stehen. Lange Arten brechen um. */
+.tl-art {
+  flex: 0 0 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Label, Feld und "%" nebeneinander, Label grau */
+.tl-feld {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+/* Schmale Felder, sonst wie das Notenfeld */
+.tl-eingabe {
+  width: 56px;
+  min-height: 44px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
+
+/* Fehlerhaftes Feld: roter Rahmen wie beim Notenfeld */
+.tl-eingabe[aria-invalid="true"] {
+  border-color: var(--fehler);
+}
+
+/* Meldung am Feld in einer eigenen Zeile unter der Teilleistung */
+.tl-zeile .feld-fehler {
+  flex-basis: 100%;
+}
+
+/* Checkbox "Teilnoten fixieren", sieht aus wie "fixiert" */
+.tl-fix {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.tl-fix input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--fix-akzent);
+}
+
+.tl-bereich .hinweis {
+  font-size: 13px;
+}
+
 /* ---------- Dialog "Modul hinzufügen" ---------- */
 #dialog-modul {
   width: min(440px, calc(100% - 32px));
