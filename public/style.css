@@ -108,7 +108,8 @@ h2 {
 .button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+#ergebnis-semester:focus-visible {
   outline: 3px solid rgb(47 111 237 / 0.6); /* --primary mit Transparenz */
   outline-offset: 2px;
 }
@@ -723,15 +724,161 @@ textarea {
   padding-block: 56px;
 }
 
-/* Vorläufiges Rohergebnis als JSON-Text */
-#ergebnis pre {
-  margin: 20px 0 0;
-  padding: 20px;
-  overflow-x: auto;
-  border-radius: 14px;
+/* Kopf: weiße Karte wie das Diagramm darunter */
+#ergebnis-kopf {
+  margin-top: 20px;
+  padding: 28px;
+  border-radius: var(--radius-card);
   background: var(--card);
-  font-family: ui-monospace, Consolas, Menlo, monospace;
+}
+
+/* Werte als Kacheln nebeneinander. auto-fit: Die Kacheln teilen sich die
+   ganze Breite. Ist kein Platz für mindestens 180px, rutschen sie in die
+   nächste Reihe. */
+.e-werte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+/* Eine Kachel: Begriff (dt) über dem Wert (dd). Der durchsichtige Rahmen
+   hält alle Kacheln gleich groß, auch die mit sichtbarem Rahmen. */
+.e-wert {
+  padding: 14px 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--bg);
+}
+
+.e-wert dt {
+  color: var(--muted);
   font-size: 14px;
+  font-weight: 600;
+}
+
+.e-wert dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+/* Hauptwert: Rahmen und größere Zahl, nicht nur eine andere Farbe.
+   Der Begriff steht trotzdem als Text darüber. */
+.e-wert-haupt {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.e-wert-haupt dd {
+  color: var(--primary-text);
+  font-size: 34px;
+}
+
+/* Satz unter den Werten */
+.e-satz {
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Button "Mit Ziel … rechnen" unter dem Satz */
+#ergebnis-kopf .button {
+  margin-top: 16px;
+}
+
+/* Hinweise vom Server, z. B. "Es ist nichts mehr offen." */
+.e-hinweise {
+  margin: 20px 0 0;
+  padding: 12px 18px 12px 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  font-size: 15px;
+}
+
+/* Semesterspalten: alle in einer Reihe, jede 240px breit, auch auf dem
+   Handy. grid-auto-flow: column legt jedes neue Semester als neue Spalte
+   an. Passen sie nicht, scrollt nur dieser Bereich waagerecht
+   (overflow-x), nicht die ganze Seite. Unten Platz für die Scrollleiste. */
+#ergebnis-semester {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 240px;
+  gap: 20px;
+  margin-top: 28px;
+  padding-bottom: 12px;
+  overflow-x: auto;
+}
+
+.e-semester h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* Liste ohne Aufzählungspunkte, Blöcke untereinander */
+.e-module {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ein Modulblock: Name, CP und Wertzeile untereinander.
+   Name, CP und das Schild "Kolloquium" nutzen die Klassen aus dem Formular. */
+.e-modul {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+
+/* Lange Modulnamen mit Silbentrennung und Strich. Die Trennregeln nimmt
+   der Browser aus lang="de". overflow-wrap: anywhere aus .modul-name greift
+   nur noch, wenn ein Wort sich gar nicht trennen lässt und sonst über den
+   Rand ragen würde. */
+.e-modul .modul-name {
+  hyphens: auto;
+}
+
+.e-modul-wert {
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+/* Offen: blau und mit dickem Rand links, damit es auffällt */
+.e-modul-offen {
+  border-color: var(--primary);
+  border-left-width: 5px;
+  background: var(--primary-tint);
+}
+
+.e-modul-offen .e-modul-wert {
+  color: var(--primary-text);
+}
+
+/* Das Schild hat denselben Hintergrund wie ein offener Block, hier weiß */
+.e-modul-offen .schild {
+  background: var(--card);
+}
+
+/* Fixiert: oranger Akzent wie das Notenfeld mit Haken im Formular */
+.e-modul-fixiert {
+  border-color: var(--fix);
+  background: var(--fix-tint);
+}
+
+.e-modul-fixiert .e-modul-wert {
+  color: var(--fix-text);
+}
+
+/* Anerkannt / bestanden: zählt nicht in die Note, deshalb zurückhaltend */
+.e-modul-zaehlt-nicht .e-modul-wert {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 /* ---------- Diagramm ---------- */
@@ -825,6 +972,11 @@ textarea {
   /* Die beiden Diagramme untereinander */
   #diagramm {
     grid-template-columns: minmax(0, 1fr);
+    padding: 20px 14px;
+  }
+
+  /* Ergebnis: Kopf mit so viel Rand wie das Diagramm */
+  #ergebnis-kopf {
     padding: 20px 14px;
   }
 

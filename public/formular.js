@@ -6,8 +6,9 @@
  * Semester ein- und ausklappen (details/summary).
  * Prüft die Eingaben im Browser (Constraint Validation API, Fehler am Feld
  * per aria-describedby/aria-invalid) und schickt die Daten per
- * POST /api/berechnung an den Server. Ordnet 400-Antworten dem richtigen
- * Feld zu und meldet Netzwerkfehler.
+ * POST /api/berechnung an den Server. Gibt 200-Antworten an ergebnis.js und
+ * diagramm.js weiter, ordnet 400-Antworten dem richtigen Feld zu und meldet
+ * Netzwerkfehler.
  * Zuständig: Frontend
  */
 
@@ -21,7 +22,6 @@
   const zielFeld = document.getElementById("zielschnitt");
   const hFormular = document.getElementById("h-formular");
   const ergebnis = document.getElementById("ergebnis");
-  const hErgebnis = document.getElementById("h-ergebnis");
 
   // Elemente des Dialogs "Modul hinzufügen" (steht in index.html)
   const dialog = document.getElementById("dialog-modul");
@@ -138,14 +138,11 @@
     return prozent / 100;
   }
 
-  // Blendet #ergebnis wieder aus und entfernt das alte Rohergebnis,
-  // damit nach einem Fehler kein veraltetes Ergebnis sichtbar bleibt.
+  // Blendet #ergebnis wieder aus, damit nach einem Fehler kein veraltetes
+  // Ergebnis sichtbar bleibt. Den alten Inhalt ersetzen ergebnis.js und
+  // diagramm.js beim nächsten Ergebnis komplett.
   function ergebnisZuruecksetzen() {
     ergebnis.hidden = true;
-    const altesPre = ergebnis.querySelector("pre");
-    if (altesPre) {
-      altesPre.remove();
-    }
   }
 
   // Zeigt eine Note mit Komma an: 2.3 -> "2,3", 2 -> "2,0".
@@ -1216,7 +1213,9 @@
     }
 
     if (antwort.status === 200) {
-      zeigeRohergebnis(daten);
+      // Ergebnisansicht füllen und einblenden (ergebnis.js). Die Anfrage muss
+      // mit, weil Ziel, Module und Status nicht in der Antwort stehen.
+      window.ergebnisAnzeigen(daten, anfrage);
       // Diagramm neu zeichnen (diagramm.js). Die Anfrage muss mit, weil Ziel und
       // Modulstatus nicht in der Antwort stehen.
       window.diagrammZeichnen(daten, anfrage);
@@ -1229,21 +1228,6 @@
       }
       fehlerAnzeigen(fehlerListe.map(serverFehlerZuordnen));
     }
-  }
-
-  // ---------- 6. Antwort anzeigen ----------
-
-  // Vorläufig: zeigt die Antwort roh als JSON. Die richtige Ergebnisansicht
-  // kommt später in ergebnis.js.
-  function zeigeRohergebnis(daten) {
-    let pre = ergebnis.querySelector("pre");
-    if (!pre) {
-      pre = document.createElement("pre");
-      ergebnis.appendChild(pre);
-    }
-    pre.textContent = JSON.stringify(daten, null, 2);
-    ergebnis.hidden = false;
-    hErgebnis.focus();
   }
 
   btnBeispiel.addEventListener("click", beispielLaden);
