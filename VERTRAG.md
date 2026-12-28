@@ -7,7 +7,7 @@ gemeinsam geändert.
 
 Zuständig: gemeinsam
 # VERTRAG.md – Notenziel-Rechner
-Stand: 18.12.2026 · Kevin Chodowiec, Ivo Wundling
+Stand: 28.12.2026 · Kevin Chodowiec, Ivo Wundling
 
 ## 1. Datenmodell
 ### Modul
@@ -177,8 +177,8 @@ Die Rechenregel steht nur hier, nicht in `beispiel.json`. Browser und Server les
 | erreichbar | Boolean | Ob der Zielschnitt noch zu schaffen ist. Steuert, ob die Ergebnisansicht Noten oder den Fehlerfall zeigt. |
 | benoetigterSchnitt | Zahl / null | Note, die in jedem offenen, nicht fixierten Modul höchstens herauskommen darf. Hauptergebnis, 2 Nachkommastellen. `null` siehe Fälle unten. |
 | naechsteNotenstufe | Zahl / null | Schlechteste echte Notenstufe, die dafür noch reicht (z. B. 1,3 bei 1,44). `null`, wenn `benoetigterSchnitt` `null` ist. |
-| prognose | Zahl | Endnote (abgeschnitten), wenn alle offenen Module genau `benoetigterSchnitt` bekommen. Ist das Ziel unerreichbar, gleich `bestMoeglich`. |
-| bestMoeglich | Zahl | Endnote (abgeschnitten), wenn alle offenen Module 1,0 bekommen. Zeigt, was höchstens noch drin ist. |
+| prognose | Zahl / null | Endnote (abgeschnitten), wenn alle offenen Module genau `benoetigterSchnitt` bekommen. Ist das Ziel unerreichbar, gleich `bestMoeglich`. `null`, wenn keine Endnote berechenbar ist, weil das Kolloquium oder alle anderen Module `anerkannt` oder `bestanden` sind und damit nicht in die Note zählen. |
+| bestMoeglich | Zahl / null | Endnote (abgeschnitten), wenn alle offenen Module 1,0 bekommen. Zeigt, was höchstens noch drin ist. `null` im selben Fall wie `prognose`. |
 | semesterPrognose | Array | Ein Eintrag pro Semester für das Diagramm: `semester` (Zahl) und `schnitt` (Zahl, CP-gewichtet, 2 Nachkommastellen). |
 | hinweise | Array von Strings | Texte für den Nutzer, die kein Fehler sind (z. B. „Ziel schon mit 4,0 erreicht“). Leer, wenn es nichts zu melden gibt. |
 
@@ -189,6 +189,8 @@ Die Rechenregel steht nur hier, nicht in `beispiel.json`. Browser und Server les
 | Ziel schon mit 4,0 erreicht | 4.0 | Hinweis |
 | Keine offenen Module | null | Hinweis, `prognose` = Endnote |
 | Alle offenen fixiert | null | Hinweis, `prognose` mit fixierten Noten |
+| Nichts mehr offen / alle fixiert, Ziel verfehlt | null | `erreichbar: false`, Hinweis, `prognose` = `bestMoeglich` = Endnote |
+| Keine Endnote berechenbar | null | `erreichbar: false`, `prognose` und `bestMoeglich` `null`, `semesterPrognose` leer, Hinweis |
 
 ### Antwort 400 (Liste aller Fehler)
 ```json
