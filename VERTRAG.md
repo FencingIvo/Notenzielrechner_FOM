@@ -246,7 +246,7 @@ Ein unerreichbares Ziel ist **kein** Fehler, sondern Antwort 200 mit `erreichbar
 - Zielschnitt: Pflicht, 1,0–4,0, eine Nachkommastelle
 - Neues Modul: Name, CP > 0, Semester, Note optional, Fixieren optional
 - Fixiert nur mit eingetragener Note (oder wenn alle Teilleistungen fixiert sind)
-- Teilleistungen: alle fixiert oder keine. Wenn fixiert, dann jede mit Note und Gewicht, Gewichte zusammen 100 % (in ganzen Prozent vergleichen, z. B. 0.7 + 0.2 + 0.1 ergibt in JavaScript nicht genau 1)
+- Teilleistungen: alle fixiert oder keine. Wenn fixiert, dann jede mit Note und Gewicht, Gewichte zusammen 100 % (in Zehntelprozent vergleichen, damit z. B. 12,5 % + 87,5 % geht; als ganze Zahlen, denn 0.7 + 0.2 + 0.1 ergibt in JavaScript nicht genau 1)
 - Genau ein Modul muss das Kolloquium sein. Der Browser prüft das vor dem Senden, der Server antwortet sonst mit 400.
 - Browser: Popup am Feld (Constraint Validation API) + Fehlerliste über dem Formular
 - Server: prüft alles erneut, antwortet mit 400 und Fehlerliste

@@ -66,7 +66,7 @@ function pruefeTeilleistungen(modul, melde) {
 
   const feld = modul.id + ".teilleistungen";
   let anzahlFixiert = 0;
-  let prozentSumme = 0;
+  let zehntelprozentSumme = 0;
   let gewichteStimmen = true;
 
   for (let n = 0; n < teile.length; n++) {
@@ -99,9 +99,9 @@ function pruefeTeilleistungen(modul, melde) {
       melde(feldTeil + ".gewicht", "Gewicht muss über 0 % und höchstens 100 % sein");
       gewichteStimmen = false;
     } else {
-      // In ganzen Prozent zusammenzählen, 0.7 + 0.2 + 0.1 ist in JavaScript
-      // nicht genau 1.
-      prozentSumme += Math.round(teil.gewicht * 100);
+      // In Zehntelprozent zusammenzählen, damit auch 12,5 % + 87,5 % passt.
+      // Als ganze Zahlen, weil 0.7 + 0.2 + 0.1 in JavaScript nicht genau 1 ist.
+      zehntelprozentSumme += Math.round(teil.gewicht * 1000);
     }
 
     if (fehlt(teil.note)) {
@@ -117,7 +117,7 @@ function pruefeTeilleistungen(modul, melde) {
   if (anzahlFixiert > 0 && !alleFixiert) {
     melde(feld, "Bitte alle Teilleistungen fixieren oder keine");
   }
-  if (alleFixiert && gewichteStimmen && prozentSumme !== 100) {
+  if (alleFixiert && gewichteStimmen && zehntelprozentSumme !== 1000) {
     melde(feld, "Gewichte müssen zusammen 100 % ergeben");
   }
 

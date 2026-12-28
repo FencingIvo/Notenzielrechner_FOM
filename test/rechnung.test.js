@@ -278,6 +278,22 @@ test("alle Teilleistungen fixiert: gewichtete Modulnote, nicht gerundet", () => 
   assert.strictEqual(berechne([m, k], 1.7, regel).prognose, 1.8);
 });
 
+test("Gewichte mit Nachkommastelle: 12,5 % und 87,5 % werden nicht gerundet", () => {
+  const m = modul("Projekt", 10, "offen", null);
+  m.fixiert = true;
+  m.teilleistungen = [
+    { art: "Präsentation", gewicht: 0.125, note: 1.0, fixiert: true },
+    { art: "Klausur", gewicht: 0.875, note: 2.0, fixiert: true }
+  ];
+  const k = kolloquium();
+  k.status = "benotet";
+  k.note = 1.1;
+
+  // 0,125 × 1,0 + 0,875 × 2,0 = 1,875, Endnote 0,9 × 1,875 + 0,11 = 1,7975.
+  // Mit 13 % und 88 % gerechnet käme 1,811 und damit 1,8 raus.
+  assert.strictEqual(berechne([m, k], 1.7, regel).prognose, 1.7);
+});
+
 test("Teilleistungen nicht fixiert: Modul bleibt normal offen", () => {
   const module = datensatzA();
   module[2].teilleistungen = [
