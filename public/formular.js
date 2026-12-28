@@ -880,7 +880,7 @@
     if (!teilFix) {
       return fehler;
     }
-    let prozentSumme = 0;
+    let zehntelprozentSumme = 0;
     let gewichteGueltig = true;
 
     for (let n = 0; n < modul.teilleistungen.length; n++) {
@@ -890,9 +890,9 @@
 
       const gewicht = gewichtregel(gewichtFeld.value);
       if (gewicht === "") {
-        // In ganzen Prozent zusammenzählen wie der Server, aus dem Gewicht,
+        // In Zehntelprozent zusammenzählen wie der Server, aus dem Gewicht,
         // das auch gesendet wird. 0.7 + 0.2 + 0.1 ist in JavaScript nicht genau 1.
-        prozentSumme = prozentSumme + Math.round(gewichtAusProzent(gewichtFeld.value) * 100);
+        zehntelprozentSumme = zehntelprozentSumme + Math.round(gewichtAusProzent(gewichtFeld.value) * 1000);
       } else {
         // Leer oder ungültig: Die Summe wird dann nicht geprüft (wie im Server).
         gewichteGueltig = false;
@@ -913,7 +913,7 @@
 
     // Summe nur mit Haken und nur, wenn jedes Gewicht gültig ist. Die Meldung
     // steht am ersten Gewichtsfeld, in der Liste nur mit dem Modulnamen.
-    if (teilFix.checked && gewichteGueltig && prozentSumme !== 100) {
+    if (teilFix.checked && gewichteGueltig && zehntelprozentSumme !== 1000) {
       fehler.push({ feldId: "tl-gewicht-" + modul.id + "-0", meldung: "Gewichte müssen zusammen 100 % ergeben", modul: modul });
     }
     return fehler;
